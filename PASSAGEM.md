@@ -1,6 +1,6 @@
 # Passagem: dieta-treino-app
 
-Atualizado em 2026-12-16. App Android "Dieta e treino", versão 1.0.0 (`com.invisia.dietatreino`, versionCode 1).
+Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.1 (`com.invisia.dietatreino`, versionCode 2); APK publicado ainda é o 1.0.0.
 
 ## Estado
 
@@ -15,7 +15,14 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", versão 1.0.0 (`com.invi
 | Corredor sem glúten | 2700/120/420/60 | 2586/126/401/51 | -4,2% | 5,0% |
 | Ganho de massa, 6 refeições | 3100/122/524/54 | 3010/131/495/55 | -2,9% | 7,4% |
 
+**Novo na 1.0.1:**
+- Questionário: peso, idade, altura e medidas em roda vertical que rola (antes, botão de 0,1 em 0,1).
+- Treino: carrossel horizontal, um exercício por vez; salvar marca como feito e passa ao próximo que falta. Carga digitada e não salva sobrevive a recarregar.
+- "Como fazer" em cada cartão: `web/comofazer.js`. Exercício do plano pode trazer `como` e `cuidado`, que têm prioridade.
+- `python3 testes/telas.py` testa as telas no Brave do Windows (perfil temporário).
+
 **Falta:**
+- gerar e publicar o APK 1.0.1: precisa da senha da chave e de Android SDK e Java, que não estão neste computador;
 - testar a instalação e o 3D em celular (não há registro de teste neste repositório).
 
 **Problemas conhecidos:**
@@ -26,6 +33,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", versão 1.0.0 (`com.invi
 
 - `web/`: telas, motor 3D já compilado (`gym3d.js`), modelos e miniaturas.
 - `engine/`: gerador de dieta e treino. `engine/gerador.js` e `web/gerador.js` são **cópias idênticas**: mude os dois juntos.
+- `web/comofazer.js`: passo a passo dos exercícios, usado também no artefato e na skill `nutricionista`. Mudou aqui, copie para lá.
 - `android/`: WebView com `web/` embutido. `montar-apk.sh` gera o APK assinado.
 
 ## Modelos 3D

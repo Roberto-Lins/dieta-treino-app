@@ -49,18 +49,34 @@ body{padding-bottom:0;min-height:100dvh}
 .numrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-radius:20px;background:color-mix(in oklab,var(--soft) 85%,transparent);border:1.5px solid rgba(255,255,255,.08)}
 .numrow b{font-weight:650}
 .numrow small{display:block;color:var(--mute);font-size:13px}
-.spin{display:grid;grid-template-columns:46px 92px 46px;gap:6px;align-items:center}
-.spin button{height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--field);font-size:22px;font-weight:700;color:var(--c)}
-.spin output{text-align:center;font-weight:850;font-stretch:118%;font-size:22px;font-variant-numeric:tabular-nums}
-.spin output span{font-size:13px;font-weight:600;color:var(--mute);margin-left:3px;font-stretch:100%}
+/* roda: rola como um carrossel vertical e para no valor */
+.rodas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.rd{border-radius:24px;background:color-mix(in oklab,var(--soft) 85%,transparent);border:1.5px solid rgba(255,255,255,.08);padding:14px 10px 12px;text-align:center}
+.rd>b{display:block;font-weight:650;font-size:15px;color:var(--mute);margin-bottom:6px}
+.rd .cols{position:relative;display:flex;justify-content:center;align-items:center;height:calc(var(--h)*5);--h:46px}
+.rd.g .cols{--h:58px}
+.rd .cols::before{content:"";position:absolute;left:4px;right:4px;top:calc(var(--h)*2);height:var(--h);border-radius:16px;background:color-mix(in oklab,var(--c) 20%,transparent);border:1.5px solid color-mix(in oklab,var(--c) 65%,transparent);pointer-events:none}
+.col{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--h)*2) 0;position:relative;touch-action:pan-y;-webkit-mask:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.col::-webkit-scrollbar{display:none}
+.col:focus-visible{outline:3px solid var(--c);outline-offset:-3px;border-radius:16px}
+.col div{height:var(--h);display:grid;place-items:center;scroll-snap-align:center;font-weight:700;font-size:21px;font-stretch:112%;font-variant-numeric:tabular-nums;color:var(--mute);min-width:64px;cursor:pointer}
+.col.dec div{min-width:48px}
+.rd.g .col div{font-size:32px;min-width:92px}.rd.g .col.dec div{min-width:60px}
+.col div[data-on]{color:var(--ink);font-weight:850}
+.rd .u{position:relative;font-weight:650;color:var(--mute);padding-left:2px}
+.rd.vazio .cols::before{border-style:dashed;background:none}
+.rd.vazio .col div[data-on]{color:var(--mute)}
+.rd.m .cols{height:calc(var(--h)*3);--h:48px}.rd.m .cols::before{top:var(--h)}.rd.m .col{padding:var(--h) 0}
+.rd.m .col div{font-size:26px}.rd.m{padding-block:10px}.rd.m>b{display:none}
+.rd .est{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:21px}
 .foot{padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%)}
 .foot .btn{width:100%;min-height:56px;font-size:17px;color:#14110a}
 .foot .btn:disabled{opacity:.35;box-shadow:none}
 .foot .skip[hidden]{display:none}
 .foot .skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:14px;min-height:40px}
 /* guia de medidas */
-.guide{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;margin-bottom:16px}
-.body-fig{width:132px;height:auto;display:block}
+.guide{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;margin-bottom:12px}
+.body-fig{width:92px;height:auto;display:block}
 .body-fig .sil{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.28);stroke-width:1.5}
 .body-fig .tape{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 5;animation:tape 1.2s linear infinite;opacity:0;transition:opacity .3s}
 .body-fig .tape.on{opacity:1}
@@ -126,8 +142,10 @@ const Q=[
  {id:'triagem',mod:'dieta',tipo:'multi',titulo:'Antes de tudo: alguma destas vale para você?',help:'O app monta sugestões para adultos saudáveis. Nestes casos, o plano precisa ser feito com um profissional.',
   ops:[['gest','Gestante ou amamentando'],['menor','Tenho menos de 18 anos'],['doenca','Diabetes, doença do coração, dos rins ou do fígado'],['ta','Tenho ou já tive transtorno alimentar'],['remedio','Tomo remédio de uso contínuo'],['nenhuma','Nenhuma delas']],exclusivo:'nenhuma'},
  {id:'sexo',mod:'aval',tipo:'um',titulo:'Sexo biológico',help:'As fórmulas de gasto calórico e de gordura corporal mudam entre homens e mulheres.',ops:[['m','Masculino'],['f','Feminino']],layout:'two'},
- {id:'corpo',mod:'aval',tipo:'nums',titulo:'Seus números',help:'Peso de manhã, em jejum, depois de ir ao banheiro. Altura sem tênis.',
-  campos:[['idade','Idade','anos',18,90,1,25],['altura','Altura','cm',140,215,1,170],['peso','Peso','kg',35,250,.1,75]]},
+ {id:'corpo',mod:'aval',tipo:'nums',titulo:'Idade e altura',help:'Role para cima ou para baixo. Altura sem tênis.',
+  campos:[['idade','Idade','anos',18,90,1],['altura','Altura','cm',140,215,1]]},
+ {id:'peso',mod:'aval',tipo:'nums',titulo:'Quanto você pesa hoje?',help:'Role até o seu peso. O ideal é pesar de manhã, em jejum, depois de ir ao banheiro.',
+  campos:[['peso','Peso','kg',35,250,.1]]},
  {id:'obj',mod:'hoje',tipo:'um',titulo:'Qual é o objetivo principal?',ops:[['cut','Perder gordura','Déficit moderado, mantendo o músculo','fogo'],['bulk','Ganhar massa','Superávit pequeno, com pouca gordura','halter'],['recomp','Recompor','Perder gordura e ganhar músculo ao mesmo tempo','equil'],['corrida','Correr melhor','Mais ritmo e mais distância','corre'],['saude','Saúde e disposição','Manter o peso e criar o hábito','coracao']]},
  {id:'nivel',mod:'treino',tipo:'um',titulo:'Há quanto tempo você treina sem parar?',help:'Pausas de mais de 3 meses contam como recomeço.',ops:[['0','Nunca treinei ou estou voltando'],['1','Menos de 6 meses'],['2','De 6 meses a 2 anos'],['3','Mais de 2 anos']]},
  {id:'modal',mod:'treino',tipo:'um',titulo:'Onde você vai treinar?',ops:[['acad','Academia','Máquinas, cabos, barras e halteres','halter'],['corr','Corrida','Rua ou esteira','corre'],['ambos','Academia e corrida','Treino concorrente, sem um atrapalhar o outro','equil']]},
@@ -158,27 +176,36 @@ function body(q){
  if(q.tipo==='resultado')return resultado();
  if(q.tipo==='medidas')return medidas();
  let h=`<h2>${q.titulo}</h2>${q.help?`<p class="help">${q.help}</p>`:''}`;
- if(q.tipo==='nums')return h+`<div class="nums">${q.campos.map(([k,t,u,mi,ma,st])=>`<div class="numrow"><b>${t}</b><div class="spin" data-k="${k}" data-min="${mi}" data-max="${ma}" data-st="${st}"><button data-d="-1" aria-label="Menos">−</button><output>${fmt(A.corpo[k],st)}<span>${u}</span></output><button data-d="1" aria-label="Mais">+</button></div></div>`).join('')}</div><p class="help" style="margin-top:14px">Segure o botão para andar mais rápido.</p>`;
+ if(q.tipo==='nums')return h+`<div class="rodas">${q.campos.map(([k,t,u,mi,ma,st])=>roda(k,t,u,mi,ma,st,A.corpo[k],q.campos.length===1)).join('')}</div>`;
  const cls=q.tipo.startsWith('chips')?'chipset':('opts'+(q.layout==='two'?' two':''));
  let extra='';if(q.id==='triagem'&&blocked())extra=`<div class="stop" style="margin-top:16px"><b style="font-size:18px;font-stretch:115%">Procure um nutricionista e um médico</b><p class="small" style="margin:6px 0 0">Com o que você marcou, um plano automático pode fazer mal. O app ainda guarda suas medidas e registra treinos, mas não gera dieta.</p></div>`;
  if(q.id==='triagem'&&(A.triagem||[]).includes('remedio')&&!blocked())extra=`<div class="warn" style="margin-top:16px">${warnIc}<span>Alguns remédios mudam fome, peso e pressão no treino. Mostre o plano ao seu médico antes de começar.</span></div>`;
  return h+`<div class="${cls}">${q.ops.map(o=>opt(q,o)).join('')}</div>${extra}`}
 const warnIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
 const blocked=()=>(A.triagem||[]).some(x=>['gest','menor','doenca','ta'].includes(x));
-const fmt=(v,st)=>st<1?v.toFixed(1).replace('.',','):String(v);
+/* Roda de números. st .1 ou .5 ganha uma segunda coluna com a casa decimal. */
+function roda(k,t,u,mi,ma,st,v,grande,def){const ini=v??def,int=Math.floor(ini+1e-9),dec=Math.round((ini-int)*10),ds=st===1?[]:st===.5?[0,5]:[0,1,2,3,4,5,6,7,8,9];
+ const col=(vals,at,c,lab)=>`<div class="col ${c}" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="${vals[0]}" aria-valuemax="${vals[vals.length-1]}" aria-valuenow="${at}" data-at="${vals.indexOf(at)}">${vals.map(x=>`<div data-v="${x}">${c==='dec'?','+x:x}</div>`).join('')}</div>`;
+ return `<div class="rd${grande?' g':''}${v==null?' vazio':''}" data-k="${k}" data-min="${mi}" data-max="${ma}" data-u="${u}"><b>${t}</b><div class="cols">${col(Array.from({length:ma-mi+1},(_,i)=>mi+i),int,'int',t+' em '+u)}${ds.length?col(ds,ds.includes(dec)?dec:0,'dec',t+', casa decimal'):''}<span class="u">${u}</span></div></div>`}
+function bindRodas(q){document.querySelectorAll('.rd').forEach(rd=>{const k=rd.dataset.k,ma=+rd.dataset.max,obj=rd.closest('[data-med]')?A.med:A.corpo,cols=[...rd.querySelectorAll('.col')];
+ const alt=c=>c.firstElementChild.offsetHeight||46,marca=(c,i)=>{i=Math.max(0,Math.min(c.children.length-1,i));const o=c.querySelector('[data-on]');if(o!==c.children[i]){o&&o.removeAttribute('data-on');c.children[i].setAttribute('data-on','')}c.setAttribute('aria-valuenow',c.children[i].dataset.v);c.dataset.at=i};
+ const grava=()=>{const [a,b]=cols.map(c=>+c.children[+c.dataset.at].dataset.v);obj[k]=Math.min(ma,a+(b||0)/10);if(rd.classList.contains('vazio'))rd.classList.remove('vazio');const e=rd.querySelector('.est');if(e)e.textContent=e.dataset.ok;upd(q)};
+ const vai=(c,i)=>c.scrollTo({top:Math.max(0,Math.min(c.children.length-1,i))*alt(c),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ cols.forEach(c=>{const ini=+c.dataset.at;marca(c,ini);c.scrollTop=ini*alt(c);let mexeu=false;
+  ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>c.addEventListener(ev,()=>{mexeu=true},{passive:true}));
+  c.addEventListener('scroll',()=>{const i=Math.round(c.scrollTop/alt(c));if(i!==+c.dataset.at||mexeu)marca(c,i);if(mexeu)grava()},{passive:true});
+  c.addEventListener('click',e=>{const d=e.target.closest('[data-v]');if(!d)return;const i=[...c.children].indexOf(d);if(i===+c.dataset.at)grava();else vai(c,i)});
+  c.addEventListener('keydown',e=>{const p={ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10}[e.key];if(p){e.preventDefault();vai(c,+c.dataset.at+p)}else if(e.key==='Enter'){e.preventDefault();grava()}})})})}
 function bind(q){
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
   if(q.tipo==='multi'||q.tipo==='chipsmulti'){let a=A[q.id]||[];if(v===q.exclusivo)a=a.includes(v)?[]:[v];else{a=a.filter(x=>x!==q.exclusivo);a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}A[q.id]=a;
    if(q.id==='triagem'){const sec=$('#stage .q');sec.innerHTML=body(q);sec.classList.remove('back-in');sec.style.animation='none';bind(q)}else document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',a.includes(o.dataset.v)))}
   else{A[q.id]=v;document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));setTimeout(()=>{if(vis()[pos]===q)go(1)},380)}
   upd(q)});
- document.querySelectorAll('.spin').forEach(sp=>{const k=sp.dataset.k,mi=+sp.dataset.min,ma=+sp.dataset.max,st=+sp.dataset.st,obj=sp.closest('[data-med]')?A.med:A.corpo;
-  let t,iv;const step=d=>{obj[k]=Math.min(ma,Math.max(mi,Math.round(((obj[k]??+sp.dataset.def)+d*st)*10)/10));sp.querySelector('output').firstChild.textContent=fmt(obj[k],st);upd(q)};
-  sp.querySelectorAll('button').forEach(b=>{const d=+b.dataset.d;const stop=()=>{clearTimeout(t);clearInterval(iv)};
-   b.addEventListener('pointerdown',()=>{step(d);t=setTimeout(()=>iv=setInterval(()=>step(d),70),380)});['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,stop))})});
+ bindRodas(q);
  if(q.tipo==='medidas')bindMed()}
 function ok(q){if(q.tipo==='intro'||q.tipo==='nums'||q.tipo==='resultado')return true;if(q.tipo==='medidas')return MED().every(([k])=>A.med[k]!=null);if(q.id==='triagem')return (A.triagem||[]).length>0&&!blocked();const v=A[q.id];return Array.isArray(v)?v.length>0:v!=null}
-function upd(q){const b=$('#next');b.disabled=!ok(q);b.textContent=q.tipo==='intro'?'Começar':q.tipo==='resultado'?'Ver meu plano':q.tipo==='medidas'?'Calcular meu plano':'Continuar';
+function upd(q){const b=$('#next');b.disabled=!ok(q);b.textContent=q.tipo==='intro'?'Começar':q.tipo==='resultado'?'Ver meu plano':q.tipo==='medidas'?'Calcular meu plano':q.id==='peso'?`Confirmar ${A.corpo.peso.toFixed(1).replace('.',',')} kg`:'Continuar';
  b.style.display=(['um'].includes(q.tipo)||(q.tipo==='chips'))?'none':'';}
 function go(d){const qs=vis();const np=pos+d;if(np<0||np>=qs.length)return;dir=d;pos=np;render();scrollTo(0,0)}
 $('#next').onclick=()=>{const q=vis()[pos];if(q.tipo==='resultado'){salvar();return}go(1)};
@@ -197,7 +224,7 @@ function medidas(){const ms=MED();if(!ms.some(m=>m[0]===medAt))medAt=ms[0][0];co
  return `<h2>Medidas com fita</h2><p class="help">Com ${ms.length} medidas o app estima sua gordura corporal e acerta muito mais as calorias. Fita de costura serve.</p>
  <div class="mtabs">${ms.map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===medAt}">${t}${A.med[k]!=null?' ✓':''}</button>`).join('')}</div>
  <div class="guide"><div id="figBox">${fig(medAt)}</div><div class="howto"><b>${g.t}</b><ul>${g.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
- <div class="numrow" data-med><b>${ms.find(m=>m[0]===medAt)[1]}<small>meça 2 vezes e use a média</small></b><div class="spin" data-k="${medAt}" data-min="20" data-max="200" data-st="0.5" data-def="${{pescoco:38,abdome:90,cintura:75,quadril:100}[medAt]}"><button data-d="-1" aria-label="Menos">−</button><output>${A.med[medAt]!=null?fmt(A.med[medAt],.5):'—'}<span>cm</span></output><button data-d="1" aria-label="Mais">+</button></div></div>
+ <div data-med>${roda(medAt,ms.find(m=>m[0]===medAt)[1],'cm',20,200,.5,A.med[medAt],true,{pescoco:38,abdome:90,cintura:75,quadril:100}[medAt]).replace('class="rd g','class="rd m').replace(/<\/div>$/,`<p class="est" data-ok="Anotado. Meça 2 vezes e use a média.">${A.med[medAt]!=null?'Anotado. Meça 2 vezes e use a média.':'Role até a sua medida ou toque no número.'}</p></div>`)}</div>
  <div class="warn">${warnIc}<span><b>Medida errada muda o plano inteiro.</b> 2 cm a mais no abdome podem somar uns 2 pontos de gordura e mudar as calorias. Meça sempre no mesmo ponto, de manhã, antes de comer.</span></div>`}
 function bindMed(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{medAt=b.dataset.m;const sec=$('#stage .q');sec.innerHTML=medidas();sec.style.animation='none';bind(vis()[pos]);upd(vis()[pos])})}
 /* ===== cálculo (mesmas fórmulas da skill) ===== */

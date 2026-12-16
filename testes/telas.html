@@ -1,0 +1,55 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:8px;background:#444;display:grid;grid-template-columns:repeat(4,390px);gap:14px}iframe{width:390px;height:844px;border:0;background:#000}</style>
+<img src="/espera" style="display:none"><script>
+const T=[],t=(n,v)=>T.push([n,v]),dorme=ms=>new Promise(r=>setTimeout(r,ms)),ate=async(f,ms=6000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{const v=f();if(v)return v}catch{}await dorme(40)}throw new Error('tempo esgotado: '+f)};
+const erros=[];
+async function tela(url){const f=document.createElement('iframe');f.src=url;document.body.append(f);await new Promise(r=>f.onload=r);f.contentWindow.addEventListener('error',e=>erros.push(url+': '+e.message));return f}
+const R={sexo:'m',obj:'cut',nivel:'0',modal:'acad',dias:'5',tempo:'60',divisao:'ppl',metodo:'faixa',rotina:'sent',passos:'6',refeicoes:'4',preparo:'fresco',orcamento:'medio'},M={triagem:'nenhuma',naocome:'nenhum',supl:'nada'};
+/* rola a coluna como um dedo: toque e depois a rolagem */
+async function rola(d,rd,c,v){const col=d.querySelector(rd+' .col.'+c),i=[...col.children].findIndex(x=>x.dataset.v==v);col.dispatchEvent(new Event('pointerdown'));col.scrollTop=i*col.firstElementChild.offsetHeight;await ate(()=>+col.dataset.at===i)}
+async function responde(f,parar){const w=f.contentWindow;for(let n=0;n<40;n++){const d=f.contentDocument;await dorme(60);const st=d.querySelector('#stage .q:not(.out)');if(!st)continue;
+  const h=(st.querySelector('h2')||{}).textContent||'';if(parar&&h.includes(parar)){await dorme(550);return}
+  if(st.querySelector('.res-hero'))return;
+  if(h.startsWith('Medidas com'))return 'fita';
+  const antes=d.querySelector('#stepN').textContent;
+  if(st.querySelector('.opt')){const vs=[...st.querySelectorAll('.opt')].map(b=>b.dataset.v),id=Object.keys({...R,...M}).find(k=>k in M?h&&({triagem:'Antes de tudo',naocome:'O que você não',supl:'Você tem ou toma'})[k]&&h.startsWith(({triagem:'Antes de tudo',naocome:'O que você não',supl:'Você tem ou toma'})[k]):({sexo:'Sexo',obj:'Qual é o objetivo',nivel:'Há quanto',modal:'Onde você vai',dias:'Quantos dias',tempo:'Quanto tempo',divisao:'Como você gosta',metodo:'Que tipo',rotina:'Como é o seu dia',passos:'Quantos passos',refeicoes:'Quantas refe',preparo:'Como a sua',orcamento:'Quanto dá'})[k]&&h.startsWith(({sexo:'Sexo',obj:'Qual é o objetivo',nivel:'Há quanto',modal:'Onde você vai',dias:'Quantos dias',tempo:'Quanto tempo',divisao:'Como você gosta',metodo:'Que tipo',rotina:'Como é o seu dia',passos:'Quantos passos',refeicoes:'Quantas refe',preparo:'Como a sua',orcamento:'Quanto dá'})[k]));
+   st.querySelector(`.opt[data-v="${(R[id]||M[id])}"]`).click();if(id in M)d.querySelector('#next').click()}
+  else{if(h.startsWith('Quanto você pesa')){await rola(d,'.rd','int',120);await rola(d,'.rd','dec',4)}d.querySelector('#next').click()}
+  await ate(()=>d.querySelector('#stepN').textContent!==antes||d.querySelector('#stage .res-hero'))
+  await dorme(260)}}
+(async()=>{let erro='';try{localStorage.clear();
+ const a=await tela('inicio.html');await responde(a,'Quanto você pesa');let d=a.contentDocument;
+ await rola(d,'.rd','int',120);await rola(d,'.rd','dec',4);
+ t('botão mostra o peso',d.querySelector('#next').textContent==='Confirmar 120,4 kg'||d.querySelector('#next').textContent);const caixa=d.querySelector('.rd').getBoundingClientRect();t('roda do peso cabe na tela',caixa.right<=390&&caixa.bottom<760||JSON.stringify(caixa));
+ const b=await tela('inicio.html');await responde(b,'Idade e altura');
+ const c=await tela('inicio.html');t('chega às medidas',await responde(c)==='fita');d=c.contentDocument;
+ t('fita vazia trava o botão',d.querySelector('#next').disabled);
+ await dorme(400);t('abrir a roda não grava medida',d.querySelector('.rd').classList.contains('vazio'));
+ await rola(d,'.rd','int',41);await rola(d,'.rd','dec',5);await dorme(50);t('medida anotada',!d.querySelector('.rd').classList.contains('vazio'));
+ {const x=d.querySelector('.rd .cols').getBoundingClientRect();t('roda da fita visível sem rolar a página',x.bottom<d.querySelector('#next').getBoundingClientRect().top||x.bottom+' / '+d.querySelector('#next').getBoundingClientRect().top)}
+ d.querySelector('[data-m=abdome]').click();await dorme(150);d=c.contentDocument;d.querySelector('.rd .col [data-on]').click();await dorme(50);t('tocar no número confirma',!d.querySelector('#next').disabled);
+ const s=await tela('inicio.html');await responde(s);s.contentDocument.querySelector('#skip').click();await ate(()=>s.contentDocument.querySelector('#stage .res-hero'));
+ s.contentDocument.querySelector('#next').click();await ate(()=>localStorage.getItem('dt:app/plano'));
+ const pl=JSON.parse(localStorage.getItem('dt:app/plano'));t('sem fita, peso 120,4 chega ao plano',pl.respostas.corpo.peso===120.4||pl.respostas.corpo.peso);
+ s.remove();
+ // treino sempre no dia de hoje
+ const hj=['dom','seg','ter','qua','qui','sex','sab'][new Date().getDay()];if(!pl.treino.dias.some(x=>x.dia===hj))pl.treino.dias[0].dia=hj;
+ const dia=pl.treino.dias.find(x=>x.dia===hj);dia.exercicios.push({nome:'Corrida leve depois do treino',figura:'corrida',series:1,reps:'20–25 min em ritmo de conversa',rir:'—',descanso:'—'});localStorage.setItem('dt:app/plano',JSON.stringify(pl));
+ const g=await tela('index.html#treino');const D=g.contentDocument;await ate(()=>D.querySelectorAll('#exs>.ex').length===dia.exercicios.length);await dorme(300);const n=dia.exercicios.length;
+ t('todo exercício tem passo a passo',[...D.querySelectorAll('#exs>.ex')].every(x=>x.querySelector('.como li')));
+ t('sem rolagem lateral na página',D.documentElement.scrollWidth<=390||D.documentElement.scrollWidth);
+ const pos=()=>D.querySelector('#exPos').textContent;t('começa em 1',pos()==='1 de '+n||pos());
+ D.querySelector('[data-ir="1"]').click();await ate(()=>pos()==='2 de '+n);await dorme(1500);{const r=D.querySelectorAll('#exs>.ex')[1].getBoundingClientRect(),m=r.left+r.width/2;t('Próximo centraliza o 2º',Math.abs(m-195)<4||m+' rolagem '+D.querySelector('#exs').scrollLeft)}
+ D.querySelector('#exs').scrollTo({left:0,behavior:'instant'});await ate(()=>pos()==='1 de '+n);t('arrastar atualiza a posição',true);
+ const c1=D.querySelector('#exs>.ex');c1.querySelector('[data-k=kg]').value='60';c1.querySelector('[data-k=kg]').dispatchEvent(new Event('input',{bubbles:true}));{const o=await tela('index.html#treino');await ate(()=>o.contentDocument.querySelector('#exs [data-k=kg]'));t('carga digitada sobrevive a recarregar',o.contentDocument.querySelector('#exs [data-k=kg]').value==='60');o.remove()}c1.querySelector('[data-k=reps]').value='10';c1.querySelector('[data-save]').click();await ate(()=>pos()==='2 de '+n);t('salvar avança para o próximo',true);await dorme(600);
+ t('marca o feito',D.querySelector('[data-ex-i="0"]').dataset.ok==='1');
+ D.querySelector(`[data-ex-i="${n-1}"]`).click();await dorme(900);const u=D.querySelectorAll('#exs>.ex')[n-1];t('corrida não pede carga',!u.querySelector('.sets'));u.querySelector('[data-save]').click();await ate(()=>pos()==='2 de '+n);t('depois do último, volta ao que falta',true);
+ await dorme(800);g.contentWindow.scrollTo(0,0);
+ const h=await tela('index.html#treino');await ate(()=>h.contentDocument.querySelectorAll('#exs>.ex').length);await dorme(400);t('reabre no primeiro que falta',h.contentDocument.querySelector('#exPos').textContent==='2 de '+n);
+ h.contentWindow.scrollTo(0,520);
+ const e=await tela('index.html#evolucao');await dorme(400);t('força ignora exercício sem carga',!/Corrida/.test(e.contentDocument.querySelector('#forca').textContent));e.remove();
+ const z=await tela('index.html#treino');await ate(()=>z.contentDocument.querySelectorAll('#exs>.ex').length);const zz=z.contentDocument.querySelector('#exNav');zz.scrollIntoView({block:'end'});
+ const q=await tela('index.html#treino');await ate(()=>q.contentDocument.querySelectorAll('#exs>.ex').length);const vago=['sab','dom'].find(x=>x!==hj&&!pl.treino.dias.some(y=>y.dia===x));q.contentDocument.querySelector(`[data-dia=${vago}]`).click();await dorme(300);t('dia de descanso sem carrossel',q.contentDocument.querySelector('#exNav').hidden);
+ await dorme(500)}catch(x){erro=String(x&&x.stack||x)}
+ if(erros.length)erro+=' | '+erros.join(' | ');
+ await fetch('/fim',{method:'POST',body:JSON.stringify({testes:T,erro})})})()
+</script>
