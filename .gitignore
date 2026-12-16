@@ -1,0 +1,18 @@
+*.jks
+*.keystore
+senha*.txt
+local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/
+node_modules/
+
+# Segredos e gerados
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.apk
+*.aab
