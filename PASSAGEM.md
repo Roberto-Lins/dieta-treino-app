@@ -34,7 +34,7 @@ Feitos no repositório [dieta-treino-3d](https://github.com/Roberto-Lins/dieta-t
 
 ## Chave de assinatura
 
-Fica fora do repositório, sempre. Todas as versões precisam sair com a **mesma** chave: sem ela, ninguém consegue atualizar por cima. `montar-apk.sh` lê `DT_KEYSTORE` e `DT_KEY_PASS` do ambiente.
+Fica fora do repositório, sempre. Todas as versões precisam sair com a **mesma** chave: sem ela, ninguém consegue atualizar por cima. `montar-apk.sh` lê `DT_KEYSTORE` e `DT_KEY_PASS` do ambiente ou de `~/chaves/dieta-treino/dieta-treino.env`.
 
 ## Enviar
 
