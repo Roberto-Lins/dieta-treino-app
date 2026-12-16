@@ -22,7 +22,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.1
 - `python3 testes/telas.py` testa as telas no Brave do Windows (perfil temporário).
 
 **Falta:**
-- gerar e publicar o APK 1.0.1: precisa da senha da chave e de Android SDK e Java, que não estão neste computador;
+- testar no celular o APK 1.0.1 (já gerado com `./montar-apk.sh`, mesma assinatura da 1.0.0) e então publicar a release v1.0.1;
 - testar a instalação e o 3D em celular (não há registro de teste neste repositório).
 
 **Problemas conhecidos:**
