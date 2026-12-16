@@ -19,7 +19,7 @@ async function responde(f,parar){const w=f.contentWindow;for(let n=0;n<40;n++){c
 (async()=>{let erro='';try{localStorage.clear();
  const a=await tela('inicio.html');await responde(a,'Quanto você pesa');let d=a.contentDocument;
  await rola(d,'.rd','int',120);await rola(d,'.rd','dec',4);
- t('botão mostra o peso',d.querySelector('#next').textContent==='Confirmar 120,4 kg'||d.querySelector('#next').textContent);const caixa=d.querySelector('.rd').getBoundingClientRect();t('roda do peso cabe na tela',caixa.right<=390&&caixa.bottom<760||JSON.stringify(caixa));
+ t('botão mostra o peso',d.querySelector('#next').textContent==='Confirmar 120,4 kg'||d.querySelector('#next').textContent);await ate(()=>d.querySelector('.rd').getBoundingClientRect().left<=21);const caixa=d.querySelector('.rd').getBoundingClientRect();t('roda do peso cabe na tela',caixa.right<=390&&caixa.bottom<760||JSON.stringify(caixa));
  const b=await tela('inicio.html');await responde(b,'Idade e altura');
  const c=await tela('inicio.html');t('chega às medidas',await responde(c)==='fita');d=c.contentDocument;
  t('fita vazia trava o botão',d.querySelector('#next').disabled);
