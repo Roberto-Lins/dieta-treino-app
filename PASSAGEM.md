@@ -5,6 +5,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", versão 1.0.0 (`com.invi
 ## Estado
 
 - Código completo da 1.0.0 neste repositório: questionário de toque, cardápio em gramas (TACO), treino de academia e corrida com 3D, tudo offline.
+- Release [v1.0.0](https://github.com/Roberto-Lins/dieta-treino-app/releases/tag/v1.0.0) publicada; o conteúdo web do APK é idêntico ao de `web/`.
 - `node engine/teste.js` roda os 4 perfis sem erro:
 
 | Perfil | Alvo (kcal/P/C/G) | Obtido | Desvio kcal | Desvio proteína |
@@ -15,7 +16,6 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", versão 1.0.0 (`com.invi
 | Ganho de massa, 6 refeições | 3100/122/524/54 | 3010/131/495/55 | -2,9% | 7,4% |
 
 **Falta:**
-- publicar a release v1.0.0 com o APK;
 - testar a instalação e o 3D em celular (não há registro de teste neste repositório).
 
 **Problemas conhecidos:**
