@@ -4,7 +4,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2
 
 ## Estado
 
-**A 1.0.0 (publicada) e a 1.0.1 calculam a gordura corporal errada. Não divulgar; publicar a 1.0.2.**
+**Versão publicada: 1.0.2.** A 1.0.0 e a 1.0.1 calculam a gordura corporal errada; a página da 1.0.0 avisa.
 
 **Corrigido na 1.0.2:**
 - Gordura corporal: a equação da Marinha usava coeficientes de polegadas com medidas em centímetros (+6,5 pontos no homem, +26,5 na mulher). Agora usa a versão métrica.
@@ -33,7 +33,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2
 - `python3 testes/telas.py` testa as telas no Brave do Windows (perfil temporário).
 
 **Falta:**
-- testar no celular o APK 1.0.2 e então publicar a release v1.0.2;
+- testar no celular o APK 1.0.2 (publicado antes do teste, por decisão do Roberto);
 - testar a instalação e o 3D em celular (não há registro de teste neste repositório).
 
 **Problemas conhecidos:**
@@ -56,4 +56,4 @@ Fica fora do repositório, sempre. Todas as versões precisam sair com a **mesma
 
 ## Enviar
 
-`./subir.sh "mensagem"` ou `.\subir.ps1 "mensagem"`. Para nova versão: aumente `versionCode` e `versionName` em `android/app/build.gradle`, gere o APK e use `gh release create`.
+`./subir.sh "mensagem"` ou `.\subir.ps1 "mensagem"`. Para nova versão: aumente `versionCode` e `versionName` em `android/app/build.gradle`, registre no `CHANGELOG.md` o que mudou e qual bug foi corrigido, gere o APK e use `gh release create`. Nunca apague versão antiga: ela é o caminho de volta. O Android não instala versão menor por cima da maior; para voltar, gere uma nova com `versionCode` maior.
