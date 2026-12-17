@@ -2,12 +2,12 @@
 
 Cada versão publicada fica em [Releases](https://github.com/Roberto-Lins/dieta-treino-app/releases), com o APK. As antigas não são apagadas.
 
-## 1.1.0 (16/12/2026, só iPhone, em teste)
+## 1.1.0 (16/12/2026, só iPhone)
 
 **O app agora funciona no iPhone**, pelo link https://roberto-lins.github.io/dieta-treino-app/ e "Adicionar à Tela de Início".
 - Mesmas telas, contas e bonecos 3D do Android. Funciona sem internet depois da primeira abertura.
 - Avisa quando há versão nova e lembra do backup a cada 14 dias.
-- Testado no navegador do computador; falta confirmar em um iPhone.
+- Funcionando em iPhones de usuários, segundo o Roberto.
 
 No Android, a versão continua sendo a 1.0.2.
 

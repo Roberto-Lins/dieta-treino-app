@@ -4,7 +4,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2
 
 ## Estado
 
-**Versão publicada: Android 1.0.2 (APK); iPhone 1.1.0 (GitHub Pages, em teste).** A 1.0.0 e a 1.0.1 calculam a gordura corporal errada; a página da 1.0.0 avisa.
+**Versão publicada: Android 1.0.2 (APK); iPhone 1.1.0 (GitHub Pages).** Em uso nos dois, segundo o Roberto. **Projeto pausado em 16/12/2026**, até ele trazer novas atualizações. A 1.0.0 e a 1.0.1 calculam a gordura corporal errada; a página da 1.0.0 avisa.
 
 **Corrigido na 1.0.2:**
 - Gordura corporal: a equação da Marinha usava coeficientes de polegadas com medidas em centímetros (+6,5 pontos no homem, +26,5 na mulher). Agora usa a versão métrica.
@@ -34,8 +34,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2
 - `python3 testes/telas.py` testa as telas no Brave do Windows (perfil temporário).
 
 **Falta:**
-- testar a versão de iPhone em um iPhone: instalar, responder, abrir o 3D, modo avião, fechar e reabrir, exportar backup;
-- testar a instalação e o 3D em celular (não há registro de teste neste repositório).
+- nada obrigatório. Ver os limites conhecidos acima para as próximas versões.
 
 **Problemas conhecidos:**
 - `android:allowBackup="true"` no manifesto permite que o Android copie os dados para a conta Google da pessoa, enquanto o README diz que tudo fica só no celular. Decidir: desligar ou corrigir o texto.
