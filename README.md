@@ -15,7 +15,7 @@ Atualizar: instale o APK novo por cima. Os dados continuam, porque todas as vers
 - **Triagem de segurança:** gestantes, menores de 18 anos, pessoas com diabetes, doenças do coração, dos rins ou do fígado e quem tem ou teve transtorno alimentar são orientados a procurar um profissional, e o app não gera dieta para eles.
 - **Cálculos:** gasto de repouso por Mifflin-St Jeor (e média com Katch-McArdle quando há medidas de fita), gordura corporal pelo método da Marinha dos EUA, gasto total pela rotina, pelos passos e pelo treino.
 - **Cardápio em gramas:** alimentos da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/Unicamp) e medidas caseiras da UFG; respeita o que a pessoa não come, o orçamento e o preparo (marmita congelada, cozinha todo dia ou comida comprada).
-- **Treino:** divisões de corpo todo, superior e inferior, empurrar, puxar e pernas ou ABCDE, com séries, repetições, RIR e descanso; corrida para quem escolhe correr. Cada exercício tem animação 3D (atleta e aparelhos feitos no Blender: repositório `dieta-treino-3d`).
+- **Treino:** divisões de corpo todo, superior e inferior, empurrar, puxar e pernas ou ABCDE, com séries, repetições, RIR e descanso; corrida para quem escolhe correr. Cada exercício tem animação 3D (atleta e aparelhos feitos no Blender).
 
 ## Aviso
 

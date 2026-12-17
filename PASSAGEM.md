@@ -48,7 +48,7 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2
 
 ## Modelos 3D
 
-Feitos no repositório [dieta-treino-3d](https://github.com/Roberto-Lins/dieta-treino-3d). Cada `web/glb/<nome>.json` é `{"glb": base64}` e tem o mesmo conteúdo do `.glb` de lá. Para atualizar, rode `app/monta.sh` naquele projeto e copie `app/dist/gym3d.js`, `glb/` e `thumbs/` para `web/`.
+Feitos no projeto `dieta-treino-3d` (repositório privado). Cada `web/glb/<nome>.json` é `{"glb": base64}` e tem o mesmo conteúdo do `.glb` de lá. Para atualizar, rode `app/monta.sh` naquele projeto e copie `app/dist/gym3d.js`, `glb/` e `thumbs/` para `web/`.
 
 ## Chave de assinatura
 
