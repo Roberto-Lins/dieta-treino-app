@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1131">
+<title>Dieta e treino · primeiro acesso</title>
+<style>@font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}</style>
+<link rel="stylesheet" href="app.css">
+<style>
+body{padding-bottom:0;min-height:100dvh}
+.shell{max-width:520px;margin:0 auto;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 6px;min-height:58px}
+.top .back{width:44px;height:44px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:transparent;display:grid;place-items:center;flex:none}
+.top .back svg{width:20px;height:20px}
+.top .back[hidden]{visibility:hidden;display:grid}
+.prog{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--c);border-radius:3px;transition:width .6s var(--out)}
+.step-n{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.stage{position:relative;overflow:hidden}
+.q{padding:18px 0 24px;animation:qin .5s var(--out) both}
+.q.out{animation:qout .28s ease-in both}
+.q.back-in{animation:qbin .5s var(--out) both}
+@keyframes qin{from{opacity:0;transform:translateX(40px)}}
+@keyframes qbin{from{opacity:0;transform:translateX(-40px)}}
+@keyframes qout{to{opacity:0;transform:translateX(-30px)}}
+.q h2{font-size:clamp(28px,7.5vw,36px);margin:6px 0 8px;font-stretch:120%}
+.q .help{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,.1);background:color-mix(in oklab,var(--soft) 85%,transparent);color:var(--ink);transition:border-color .25s,background .25s,transform .25s var(--spring)}
+.opt:active{transform:scale(.97)}
+.opt .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:20px}
+.opt .ic svg{width:22px;height:22px}
+.opt b{display:block;font-weight:700;font-size:16px;line-height:1.25}
+.opt small{display:block;color:var(--mute);font-size:13.5px;line-height:1.35;margin-top:2px}
+.opt .mk{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:all .3s var(--spring)}
+.opt .mk svg{width:14px;height:14px;opacity:0;transform:scale(.3);transition:all .35s var(--spring)}
+.opt[aria-pressed=true]{border-color:var(--c);background:color-mix(in oklab,var(--c) 16%,var(--soft))}
+.opt[aria-pressed=true] .mk{background:var(--c);border-color:var(--c)}
+.opt[aria-pressed=true] .mk svg{opacity:1;transform:none;color:#111}
+.opt.noic{grid-template-columns:1fr auto}
+.opt.sq{grid-template-columns:1fr;justify-items:start;min-height:84px}
+.opt.sq .mk{display:none}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}
+.chipset .opt{grid-template-columns:auto;min-height:48px;padding:0 16px;border-radius:999px}
+.chipset .opt .mk,.chipset .opt .ic{display:none}
+.nums{display:grid;gap:12px}
+.numrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-radius:20px;background:color-mix(in oklab,var(--soft) 85%,transparent);border:1.5px solid rgba(255,255,255,.08)}
+.numrow b{font-weight:650}
+.numrow small{display:block;color:var(--mute);font-size:13px}
+/* roda: rola como um carrossel vertical e para no valor */
+.rodas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.rd{border-radius:24px;background:color-mix(in oklab,var(--soft) 85%,transparent);border:1.5px solid rgba(255,255,255,.08);padding:14px 10px 12px;text-align:center}
+.rd>b{display:block;font-weight:650;font-size:15px;color:var(--mute);margin-bottom:6px}
+.rd .cols{position:relative;display:flex;justify-content:center;align-items:center;height:calc(var(--h)*5);--h:46px}
+.rd.g .cols{--h:58px}
+.rd .cols::before{content:"";position:absolute;left:4px;right:4px;top:calc(var(--h)*2);height:var(--h);border-radius:16px;background:color-mix(in oklab,var(--c) 20%,transparent);border:1.5px solid color-mix(in oklab,var(--c) 65%,transparent);pointer-events:none}
+.col{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:calc(var(--h)*2) 0;position:relative;touch-action:pan-y;-webkit-mask:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.col::-webkit-scrollbar{display:none}
+.col:focus-visible{outline:3px solid var(--c);outline-offset:-3px;border-radius:16px}
+.col div{height:var(--h);display:grid;place-items:center;scroll-snap-align:center;font-weight:700;font-size:21px;font-stretch:112%;font-variant-numeric:tabular-nums;color:var(--mute);min-width:64px;cursor:pointer}
+.col.dec div{min-width:48px}
+.rd.g .col div{font-size:32px;min-width:92px}.rd.g .col.dec div{min-width:60px}
+.col div[data-on]{color:var(--ink);font-weight:850}
+.rd .u{position:relative;font-weight:650;color:var(--mute);padding-left:2px}
+.rd.vazio .cols::before{border-style:dashed;background:none}
+.rd.vazio .col div[data-on]{color:var(--mute)}
+.rd.m .cols{height:calc(var(--h)*3);--h:48px}.rd.m .cols::before{top:var(--h)}.rd.m .col{padding:var(--h) 0}
+.rd.m .col div{font-size:26px}.rd.m{padding-block:10px}.rd.m>b{display:none}
+.rd .est{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:21px}
+.foot{padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%)}
+.foot .btn{width:100%;min-height:56px;font-size:17px;color:#14110a}
+.foot .btn:disabled{opacity:.35;box-shadow:none}
+.foot .skip[hidden]{display:none}
+.foot .skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:14px;min-height:40px}
+/* guia de medidas */
+.guide{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;margin-bottom:12px}
+.body-fig{width:92px;height:auto;display:block}
+.body-fig .sil{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.28);stroke-width:1.5}
+.body-fig .tape{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 5;animation:tape 1.2s linear infinite;opacity:0;transition:opacity .3s}
+.body-fig .tape.on{opacity:1}
+.body-fig .tape-back{fill:none;stroke:var(--c);stroke-width:2;opacity:0;stroke-dasharray:3 6}
+.body-fig .tape-back.on{opacity:.35}
+@keyframes tape{to{stroke-dashoffset:-22}}
+.howto{font-size:15px}
+.howto b{display:block;font-size:18px;font-stretch:115%;margin-bottom:4px}
+.howto ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+.warn{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:14px;border-radius:18px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.3);font-size:14px;margin-top:14px}
+.warn svg{width:22px;height:22px;color:var(--hoje)}
+.mtabs{display:flex;gap:8px;margin-bottom:14px}
+.mtabs button{flex:1;min-height:44px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:transparent;font-weight:650;font-size:14px}
+.mtabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#111}
+/* triagem */
+.stop{border-radius:26px;padding:22px;background:color-mix(in oklab,var(--dieta) 12%,var(--soft));border:1px solid color-mix(in oklab,var(--dieta) 40%,transparent)}
+/* resultado */
+.res-hero{padding:8px 0 4px}
+.res-hero .big{font-size:clamp(56px,16vw,76px)}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.res-grid .kpi b{font-size:26px}
+.why{font-size:14px;color:var(--mute);margin-top:8px}
+.why b{color:var(--ink);font-weight:650}
+.split{display:grid;gap:8px;margin-top:10px}
+.split div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:color-mix(in oklab,var(--soft) 85%,transparent);border:1px solid rgba(255,255,255,.06)}
+.split div b{font-stretch:118%;font-weight:850;color:var(--treino)}
+.count{font-variant-numeric:tabular-nums}
+.welcome{display:grid;align-content:center;min-height:70dvh;gap:18px}
+.welcome h1{font-size:clamp(46px,13vw,64px);line-height:.95}
+.welcome .orb{width:120px;height:120px;border-radius:38px;background:conic-gradient(from 200deg,var(--dieta),var(--hoje),var(--evol),var(--treino),var(--aval),var(--dieta));display:grid;place-items:center;animation:spin 14s linear infinite;box-shadow:0 30px 60px -20px color-mix(in oklab,var(--treino) 70%,transparent)}
+.welcome .orb i{width:92px;height:92px;border-radius:30px;background:var(--bg);display:grid;place-items:center;animation:spin 14s linear infinite reverse}
+.welcome .orb svg{width:52px;height:52px;color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.list-ok{list-style:none;padding:0;margin:0;display:grid;gap:10px;color:var(--mute);font-size:15px}
+.list-ok li{display:grid;grid-template-columns:24px 1fr;gap:10px}
+.list-ok li::before{content:"";width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--c)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png"><link rel="icon" href="icones/192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dieta e treino"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="pwa.css"><script src="pwa.js"></script>
+</head>
+<body data-mod="hoje">
+<div class="shell">
+ <div class="top"><button class="back" id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="prog" aria-hidden="true"><i id="prog"></i></div><span class="step-n" id="stepN"></span></div>
+ <main class="stage" id="stage" aria-live="polite"></main>
+ <div class="foot"><button class="btn" id="next">Começar</button><button class="skip" id="skip" hidden>Não tenho fita agora</button></div>
+</div>
+<script src="alimentos.js"></script>
+<script src="calculo.js"></script>
+<script src="gerador.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const I={ // ícones de traço
+ fogo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4 0 7-2.7 7-6.6 0-3.6-2.6-5.6-4.2-8.4-.5 2.2-1.6 3.4-2.8 3.9C12 7.3 10.6 4.6 8 3c.4 3.4-3 5.8-3 10.4C5 18.3 8 21 12 21z"/></svg>',
+ halter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>',
+ equil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></svg>',
+ corre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5 3 2.5V22M7 11l3.5-3 3 1.5 2.5 3H19M11.5 15.5l1-4.5"/></svg>',
+ coracao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1.5-2.5 2 4 1.2-1.5H16"/></svg>',
+ neve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+ panela:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg>',
+ sacola:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>'};
+const ic=x=>I[x]||x;
+/* ===== questionário: tudo por toque ===== */
+const Q=[
+ {id:'intro',tipo:'intro'},
+ {id:'triagem',mod:'dieta',tipo:'multi',titulo:'Antes de tudo: alguma destas vale para você?',help:'O app monta sugestões para adultos saudáveis. Nestes casos, o plano precisa ser feito com um profissional.',
+  ops:[['gest','Gestante ou amamentando'],['menor','Tenho menos de 18 anos'],['doenca','Diabetes, doença do coração, dos rins ou do fígado'],['ta','Tenho ou já tive transtorno alimentar'],['remedio','Tomo remédio de uso contínuo'],['sintoma','Dor no peito, tontura, pressão alta ou lesão'],['nenhuma','Nenhuma delas']],exclusivo:'nenhuma'},
+ {id:'sexo',mod:'aval',tipo:'um',titulo:'Sexo biológico',help:'As fórmulas de gasto calórico e de gordura corporal mudam entre homens e mulheres.',ops:[['m','Masculino'],['f','Feminino']],layout:'two'},
+ {id:'corpo',mod:'aval',tipo:'nums',titulo:'Idade e altura',help:'Role para cima ou para baixo. Altura sem tênis.',
+  campos:[['idade','Idade','anos',18,90,1],['altura','Altura','cm',140,215,1]]},
+ {id:'peso',mod:'aval',tipo:'nums',titulo:'Quanto você pesa hoje?',help:'Role até o seu peso. O ideal é pesar de manhã, em jejum, depois de ir ao banheiro.',
+  campos:[['peso','Peso','kg',35,250,.1]]},
+ {id:'obj',mod:'hoje',tipo:'um',titulo:'Qual é o objetivo principal?',ops:[['cut','Perder gordura','Déficit moderado, mantendo o músculo','fogo'],['bulk','Ganhar massa','Superávit pequeno, com pouca gordura','halter'],['recomp','Recompor','Perder gordura e ganhar músculo ao mesmo tempo','equil'],['corrida','Correr melhor','Mais ritmo e mais distância','corre'],['saude','Saúde e disposição','Manter o peso e criar o hábito','coracao']]},
+ {id:'nivel',mod:'treino',tipo:'um',titulo:'Há quanto tempo você treina sem parar?',help:'Pausas de mais de 3 meses contam como recomeço.',ops:[['0','Nunca treinei ou estou voltando'],['1','Menos de 6 meses'],['2','De 6 meses a 2 anos'],['3','Mais de 2 anos']]},
+ {id:'modal',mod:'treino',tipo:'um',titulo:'Onde você vai treinar?',ops:[['acad','Academia','Máquinas, cabos, barras e halteres','halter'],['corr','Corrida','Rua ou esteira','corre'],['ambos','Academia e corrida','Treino concorrente, sem um atrapalhar o outro','equil']]},
+ {id:'dias',mod:'treino',tipo:'chips',titulo:'Quantos dias por semana dá para treinar de verdade?',help:'Escolha o que cabe numa semana ruim, não numa semana perfeita.',ops:[['2','2 dias'],['3','3 dias'],['4','4 dias'],['5','5 dias'],['6','6 dias']]},
+ {id:'tempo',mod:'treino',tipo:'chips',titulo:'Quanto tempo por treino?',ops:[['30','30 min'],['45','45 min'],['60','1 hora'],['75','1h15 ou mais']]},
+ {id:'divisao',mod:'treino',tipo:'um',titulo:'Como você gosta de dividir o treino?',when:a=>a.modal!=='corr',ops:[['auto','Deixa o app escolher','Pela sua frequência e experiência'],['fb','Corpo todo','Todos os músculos em cada treino'],['ul','Superior e inferior','Alterna parte de cima e pernas'],['ppl','Empurrar, puxar e pernas','Peito, ombro e tríceps / costas e bíceps / pernas'],['abcd','ABCD ou ABCDE','Um ou dois grupos por dia']]},
+ {id:'metodo',mod:'treino',tipo:'um',titulo:'Que tipo de série você prefere?',when:a=>a.modal!=='corr',ops:[['faixa','8 a 12 repetições','Perto da falha, sobe a carga quando bater 12'],['piramide','Pirâmide 12-10-8-6','A carga sobe a cada série'],['forca','Força: 4 a 6 repetições','Carga alta, descanso longo'],['tanto','Tanto faz','O app mistura conforme o exercício']]},
+ {id:'rotina',mod:'evol',tipo:'um',titulo:'Como é o seu dia, fora o treino?',ops:[['sent','Sentado a maior parte do tempo','Escritório, estudo, carro'],['pe','Em pé ou andando bastante','Loja, sala de aula, atendimento'],['bracal','Trabalho braçal','Obra, carga, entrega a pé']]},
+ {id:'passos',mod:'evol',tipo:'chips',titulo:'Quantos passos por dia, mais ou menos?',help:'Se não souber, olhe no app de saúde do celular.',ops:[['3','Menos de 5 mil'],['6','5 a 8 mil'],['10','8 a 12 mil'],['13','Mais de 12 mil']]},
+ {id:'refeicoes',mod:'dieta',tipo:'chips',titulo:'Quantas refeições por dia cabem na sua rotina?',ops:[['3','3'],['4','4'],['5','5'],['6','6']]},
+ {id:'preparo',mod:'dieta',tipo:'um',titulo:'Como a sua comida fica pronta?',help:'Isso muda o cardápio: tem comida que não aguenta o congelador.',ops:[['cong','Marmita congelada','Cozinho no fim de semana e congelo','neve'],['fresco','Cozinho todo dia','','panela'],['compra','Compro pronta','Restaurante, quentinha, bandejão','sacola'],['misto','Um pouco de cada']]},
+ {id:'naocome',mod:'dieta',tipo:'chipsmulti',titulo:'O que você não come?',help:'Marque tudo que deve ficar fora do cardápio.',ops:[['nenhum','Como de tudo'],['vermelha','Carne vermelha'],['frango','Frango'],['peixe','Peixe'],['mar','Frutos do mar'],['ovo','Ovo'],['leite','Leite e derivados'],['gluten','Glúten'],['feijao','Feijão'],['veg','Sou vegetariano']],exclusivo:'nenhum'},
+ {id:'orcamento',mod:'dieta',tipo:'um',titulo:'Quanto dá para gastar com comida?',ops:[['eco','Econômico','Arroz, feijão, ovo, frango, banana, aveia'],['medio','Médio','Inclui carne, peixe e iogurte'],['livre','Sem limite','O que encaixar melhor nas metas']]},
+ {id:'supl',mod:'dieta',tipo:'chipsmulti',titulo:'Você tem ou toma algum destes?',ops:[['whey','Whey'],['creatina','Creatina'],['cafeina','Cafeína'],['nada','Nenhum']],exclusivo:'nada'},
+ {id:'medidas',mod:'aval',tipo:'medidas',titulo:'Medidas com fita',help:'Com 2 ou 3 medidas o app estima sua gordura corporal e acerta muito mais as calorias.'},
+ {id:'resultado',mod:'hoje',tipo:'resultado'}
+];
+const A={corpo:{idade:25,altura:170,peso:75},med:{}};let pos=0,dir=1;
+const vis=()=>Q.filter(q=>!q.when||q.when(A));
+function render(){const qs=vis(),q=qs[pos];document.body.dataset.mod=q.mod||'hoje';
+ const n=qs.length-2;$('#prog').style.width=(q.tipo==='intro'?0:Math.min(100,pos/(n)*100))+'%';$('#stepN').textContent=q.tipo==='intro'||q.tipo==='resultado'?'':pos+' de '+n;
+ $('#back').hidden=pos===0;$('#skip').hidden=q.tipo!=='medidas';
+ const st=$('#stage'),old=st.firstElementChild;const draw=()=>{st.innerHTML=`<section class="q ${dir<0?'back-in':''}">${body(q)}</section>`;bind(q);upd(q)};
+ if(old){old.classList.add('out');setTimeout(draw,200)}else draw()}
+function opt(q,[v,t,s,i]){const sel=Array.isArray(A[q.id])?A[q.id].includes(v):A[q.id]===v;return `<button class="opt${q.layout==='two'?' sq':''}${i?'':' noic'}" data-v="${v}" aria-pressed="${sel}">${i?`<span class="ic">${ic(i)}</span>`:''}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="mk">${TICK}</span></button>`}
+function body(q){
+ if(q.tipo==='intro')return `<div class="welcome"><div class="orb"><i>${I.halter}</i></div><h1>Seu plano de treino e dieta</h1><p class="sub muted" style="font-size:17px;margin:0">Umas 20 perguntas de toque, mais 3 medidas com fita. Sai treino com séries e cargas e cardápio em gramas, do jeito que um nutricionista esportivo monta.</p><ul class="list-ok"><li>Tudo fica só neste celular. Sem conta e sem internet.</li><li>Cálculos com fórmulas publicadas e tabela TACO.</li><li>Sugestão educativa: não substitui consulta com profissional.</li></ul></div>`;
+ if(q.tipo==='resultado')return resultado();
+ if(q.tipo==='medidas')return medidas();
+ let h=`<h2>${q.titulo}</h2>${q.help?`<p class="help">${q.help}</p>`:''}`;
+ if(q.tipo==='nums')return h+`<div class="rodas">${q.campos.map(([k,t,u,mi,ma,st])=>roda(k,t,u,mi,ma,st,A.corpo[k],q.campos.length===1)).join('')}</div>`;
+ const cls=q.tipo.startsWith('chips')?'chipset':('opts'+(q.layout==='two'?' two':''));
+ let extra='';if(q.id==='triagem'&&blocked())extra=`<div class="stop" style="margin-top:16px"><b style="font-size:18px;font-stretch:115%">Procure um nutricionista e um médico</b><p class="small" style="margin:6px 0 0">Com o que você marcou, um plano automático pode fazer mal. O app ainda guarda suas medidas e registra treinos, mas não gera dieta.</p></div>`;
+ if(q.id==='triagem'&&(A.triagem||[]).some(x=>x==='remedio'||x==='sintoma')&&!blocked())extra=`<div class="warn" style="margin-top:16px">${warnIc}<span>${A.triagem.includes('sintoma')?'Com esses sinais, só comece a treinar depois de falar com um médico.':'Alguns remédios mudam fome, peso e pressão no treino. Mostre o plano ao seu médico antes de começar.'}</span></div>`;
+ return h+`<div class="${cls}">${q.ops.map(o=>opt(q,o)).join('')}</div>${extra}`}
+const warnIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+const blocked=()=>(A.triagem||[]).some(x=>['gest','menor','doenca','ta'].includes(x));
+/* Roda de números. st .1 ou .5 ganha uma segunda coluna com a casa decimal. */
+function roda(k,t,u,mi,ma,st,v,grande,def){const ini=v??def,int=Math.floor(ini+1e-9),dec=Math.round((ini-int)*10),ds=st===1?[]:st===.5?[0,5]:[0,1,2,3,4,5,6,7,8,9];
+ const col=(vals,at,c,lab)=>`<div class="col ${c}" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="${vals[0]}" aria-valuemax="${vals[vals.length-1]}" aria-valuenow="${at}" data-at="${vals.indexOf(at)}">${vals.map(x=>`<div data-v="${x}">${c==='dec'?','+x:x}</div>`).join('')}</div>`;
+ return `<div class="rd${grande?' g':''}${v==null?' vazio':''}" data-k="${k}" data-min="${mi}" data-max="${ma}" data-u="${u}"><b>${t}</b><div class="cols">${col(Array.from({length:ma-mi+1},(_,i)=>mi+i),int,'int',t+' em '+u)}${ds.length?col(ds,ds.includes(dec)?dec:0,'dec',t+', casa decimal'):''}<span class="u">${u}</span></div></div>`}
+function bindRodas(q){document.querySelectorAll('.rd').forEach(rd=>{const k=rd.dataset.k,ma=+rd.dataset.max,obj=rd.closest('[data-med]')?A.med:A.corpo,cols=[...rd.querySelectorAll('.col')];
+ const alt=c=>c.firstElementChild.offsetHeight||46,marca=(c,i)=>{i=Math.max(0,Math.min(c.children.length-1,i));const o=c.querySelector('[data-on]');if(o!==c.children[i]){o&&o.removeAttribute('data-on');c.children[i].setAttribute('data-on','')}c.setAttribute('aria-valuenow',c.children[i].dataset.v);c.dataset.at=i};
+ const grava=()=>{const [a,b]=cols.map(c=>+c.children[+c.dataset.at].dataset.v);obj[k]=Math.min(ma,a+(b||0)/10);if(obj===A.med)delete A.med.semfita;if(rd.classList.contains('vazio'))rd.classList.remove('vazio');const e=rd.querySelector('.est');if(e)e.textContent=MED().every(([k])=>A.med[k]!=null)&&Calculo.confere(A.sexo,A.corpo.altura,A.med)||e.dataset.ok;upd(q)};
+ const vai=(c,i)=>c.scrollTo({top:Math.max(0,Math.min(c.children.length-1,i))*alt(c),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ cols.forEach(c=>{const ini=+c.dataset.at;marca(c,ini);c.scrollTop=ini*alt(c);let mexeu=false;
+  ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>c.addEventListener(ev,()=>{mexeu=true},{passive:true}));
+  c.addEventListener('scroll',()=>{const i=Math.round(c.scrollTop/alt(c));if(i!==+c.dataset.at||mexeu)marca(c,i);if(mexeu)grava()},{passive:true});
+  c.addEventListener('click',e=>{const d=e.target.closest('[data-v]');if(!d)return;const i=[...c.children].indexOf(d);if(i===+c.dataset.at)grava();else vai(c,i)});
+  c.addEventListener('keydown',e=>{const p={ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10}[e.key];if(p){e.preventDefault();vai(c,+c.dataset.at+p)}else if(e.key==='Enter'){e.preventDefault();grava()}})})})}
+function bind(q){
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+  if(q.tipo==='multi'||q.tipo==='chipsmulti'){let a=A[q.id]||[];if(v===q.exclusivo)a=a.includes(v)?[]:[v];else{a=a.filter(x=>x!==q.exclusivo);a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}A[q.id]=a;
+   if(q.id==='triagem'){const sec=$('#stage .q');sec.innerHTML=body(q);sec.classList.remove('back-in');sec.style.animation='none';bind(q)}else document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',a.includes(o.dataset.v)))}
+  else{A[q.id]=v;document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));setTimeout(()=>{if(vis()[pos]===q)go(1)},380)}
+  upd(q)});
+ bindRodas(q);
+ if(q.tipo==='medidas')bindMed()}
+function ok(q){if(q.tipo==='intro'||q.tipo==='nums'||q.tipo==='resultado')return true;if(q.tipo==='medidas')return MED().every(([k])=>A.med[k]!=null)&&!Calculo.confere(A.sexo,A.corpo.altura,A.med);if(q.id==='triagem')return (A.triagem||[]).length>0&&!blocked();const v=A[q.id];return Array.isArray(v)?v.length>0:v!=null}
+function upd(q){const b=$('#next');b.disabled=!ok(q);b.textContent=q.tipo==='intro'?'Começar':q.tipo==='resultado'?'Ver meu plano':q.tipo==='medidas'?'Calcular meu plano':q.id==='peso'?`Confirmar ${A.corpo.peso.toFixed(1).replace('.',',')} kg`:'Continuar';
+ b.style.display=(['um'].includes(q.tipo)||(q.tipo==='chips'))?'none':'';}
+function go(d){const qs=vis();const np=pos+d;if(np<0||np>=qs.length)return;dir=d;pos=np;render();scrollTo(0,0)}
+$('#next').onclick=()=>{const q=vis()[pos];if(q.tipo==='resultado'){salvar();return}go(1)};
+$('#back').onclick=()=>go(-1);
+$('#skip').onclick=()=>{A.med={semfita:true};go(1)};
+/* ===== guia de medidas (método da Marinha dos EUA) ===== */
+const MED=()=>A.sexo==='f'?[['pescoco','Pescoço'],['cintura','Cintura'],['quadril','Quadril']]:[['pescoco','Pescoço'],['abdome','Abdome']];
+const GUIA={pescoco:{y:46,rx:9,t:'Logo abaixo do pomo de adão',l:['Fita levemente inclinada para baixo na frente','Olhe para frente, ombros soltos','Sem apertar a pele']},
+ abdome:{y:118,rx:27,t:'Na altura do umbigo',l:['Fim de uma expiração normal, sem encolher a barriga','Fita paralela ao chão, confira no espelho','Encostada na pele, sem afundar']},
+ cintura:{y:108,rx:23,t:'Na parte mais fina da cintura',l:['Fim de uma expiração normal','Fita paralela ao chão','Sem roupa por baixo']},
+ quadril:{y:146,rx:30,t:'Na parte mais larga do bumbum',l:['Pés juntos','Olhe de lado no espelho para achar o ponto mais saliente','Fita paralela ao chão']}};
+let medAt='pescoco';
+function fig(k){const g=GUIA[k];return `<svg class="body-fig" viewBox="0 0 120 260" aria-hidden="true"><path class="sil" d="M60 8c11 0 18 8 18 19 0 9-5 16-11 18v5c14 3 26 9 30 20l7 46c1 6-6 8-8 2l-8-38-2 36c6 12 8 24 6 38l-6 70c0 8-12 8-12 0l-4-62h-8l-4 62c0 8-12 8-12 0l-6-70c-2-14 0-26 6-38l-2-36-8 38c-2 6-9 4-8-2l7-46c4-11 16-17 30-20v-5c-6-2-11-9-11-18C42 16 49 8 60 8z"/>
+ ${Object.entries(GUIA).filter(([kk])=>MED().some(m=>m[0]===kk)).map(([kk,gg])=>`<ellipse class="tape-back ${kk===k?'on':''}" cx="60" cy="${gg.y}" rx="${gg.rx}" ry="4.5" stroke-dashoffset="0" style="clip-path:inset(0 0 50% 0)"/><ellipse class="tape ${kk===k?'on':''}" cx="60" cy="${gg.y}" rx="${gg.rx}" ry="4.5" style="clip-path:inset(50% 0 0 0)"/>`).join('')}</svg>`}
+function medidas(){const ms=MED();if(!ms.some(m=>m[0]===medAt))medAt=ms[0][0];const g=GUIA[medAt];
+ return `<h2>Medidas com fita</h2><p class="help">Com ${ms.length} medidas o app estima sua gordura corporal e acerta muito mais as calorias. Fita de costura serve.</p>
+ <div class="mtabs">${ms.map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===medAt}">${t}${A.med[k]!=null?' ✓':''}</button>`).join('')}</div>
+ <div class="guide"><div id="figBox">${fig(medAt)}</div><div class="howto"><b>${g.t}</b><ul>${g.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+ <div data-med>${roda(medAt,ms.find(m=>m[0]===medAt)[1],'cm',20,200,.5,A.med[medAt],true,{pescoco:38,abdome:90,cintura:75,quadril:100}[medAt]).replace('class="rd g','class="rd m').replace(/<\/div>$/,`<p class="est" data-ok="Anotado. Meça 2 vezes e use a média.">${A.med[medAt]!=null?'Anotado. Meça 2 vezes e use a média.':'Role até a sua medida ou toque no número.'}</p></div>`)}</div>
+ <div class="warn">${warnIc}<span><b>Medida errada muda o plano inteiro.</b> ${A.sexo==='f'?'2 cm a mais na cintura somam perto de 1 ponto de gordura':'2 cm a mais no abdome somam de 1 a 2 pontos de gordura'} e mudam a dieta. Meça sempre no mesmo ponto, de manhã, antes de comer.</span></div>`}
+function bindMed(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{medAt=b.dataset.m;const sec=$('#stage .q');sec.innerHTML=medidas();sec.style.animation='none';bind(vis()[pos]);upd(vis()[pos])})}
+/* ===== cálculo: calculo.js, com as mesmas contas da skill ===== */
+const calc=()=>Calculo.calcula(A);
+const SEM={seg:'Seg',ter:'Ter',qua:'Qua',qui:'Qui',sex:'Sex',sab:'Sáb',dom:'Dom'};
+const divisao=()=>Gerador.treino(A).dias.map(d=>[SEM[d.dia],d.nome+(A.modal==='ambos'&&d.exercicios.some(e=>e.figura==='corrida')?' + corrida leve':'')]);   // o mesmo treino que vai para o app
+function resultado(){const r=calc(),objT={cut:'para perder gordura',bulk:'para ganhar massa',recomp:'para recompor',corrida:'para correr melhor',saude:'para manter'}[r.recusa?'saude':A.obj]||'';
+ return `<div class="res-hero"><div class="kicker">Seu plano está pronto</div><div class="muted small">Meta diária ${objT}</div><div class="big count" data-to="${r.meta}">0</div><div class="muted small">kcal por dia</div></div>
+ <div class="res-grid"><div class="kpi"><b class="count" data-to="${r.p}">0</b><span>g de proteína</span><i style="--p:100%;--k:var(--prot)"></i></div><div class="kpi"><b class="count" data-to="${r.c}">0</b><span>g de carboidrato</span><i style="--p:100%;--k:var(--carb)"></i></div><div class="kpi"><b class="count" data-to="${r.g}">0</b><span>g de gordura</span><i style="--p:100%;--k:var(--gord)"></i></div><div class="kpi"><b>${r.bf!=null?r.bf.toFixed(1).replace('.',',')+'%':'—'}</b><span>${r.bf!=null?'gordura corporal estimada':'sem medidas de fita'}</span></div></div>
+ ${r.avisos.map(x=>`<div class="warn" style="margin-bottom:12px">${warnIc}<span>${x}</span></div>`).join('')}<div class="mod"><h3>De onde vem esse número</h3><p class="why">Metabolismo de repouso <b>${r.tmb} kcal</b> (${r.eq}). Gasto total estimado <b>${r.get} kcal</b> com rotina, passos e treino${r.media?' (média de três métodos, que deram valores diferentes)':''}. ${r.adj<0?`Déficit de ${Math.round(-r.adj*100)}%`:r.adj>0?`Superávit de ${Math.round(r.adj*100)}%`:'Manutenção'} sobre o gasto.${r.bf==null?' Sem as medidas, o erro fica maior: meça assim que puder.':''}</p><p class="why">É um ponto de partida. Depois de 2 semanas, refaça o questionário com o peso médio novo.</p></div>
+ <div class="mod" style="margin-top:12px;--c:var(--treino)"><h3>Sua semana de treino</h3><div class="split">${divisao().map(([d,t])=>`<div><b>${d}</b><span>${t}</span></div>`).join('')}</div></div>`}
+function countUp(){document.querySelectorAll('.count').forEach(el=>{const to=+el.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('pt-BR');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+new MutationObserver(()=>{if(document.querySelector('.res-hero'))countUp()}).observe($('#stage'),{childList:true});
+/* ===== salva o plano gerado no celular e abre o app ===== */
+function salvar(){const r=calc(),hoje=Calculo.hoje(),T=(id,v)=>{const q=Q.find(x=>x.id===id);const o=q&&q.ops&&q.ops.find(o=>o[0]===v);return o?o[1]:v};
+ const perfil={'Objetivo':T('obj',A.obj),'Idade':A.corpo.idade+' anos','Altura':A.corpo.altura+' cm','Peso inicial':String(A.corpo.peso).replace('.',',')+' kg',
+  'Composição':r.bf!=null?r.bf.toFixed(1).replace('.',',')+'% de gordura (fita, método da Marinha dos EUA)':'sem medidas de fita: meça assim que puder',
+  'Treino':`${T('modal',A.modal)}, ${A.dias} dias por semana, ${T('tempo',A.tempo)} por treino`,'Experiência':T('nivel',A.nivel),'Rotina':T('rotina',A.rotina)+', '+T('passos',A.passos)+' passos',
+  'Comida':T('preparo',A.preparo)+'; orçamento '+T('orcamento',A.orcamento).toLowerCase(),'Não come':(A.naocome||[]).filter(x=>x!=='nenhum').map(x=>T('naocome',x).toLowerCase()).join(', ')||'come de tudo'};
+ const plano=Gerador.gera(A,r,{perfil,respostas:A,calculo:Calculo.VERSAO});
+ const set=(k,v)=>localStorage.setItem('dt:'+k,JSON.stringify(v)),get=k=>{try{return JSON.parse(localStorage.getItem('dt:'+k)||'null')}catch{return null}};
+ const old=localStorage.getItem('dt:app/plano');if(old)localStorage.setItem('dt:historico_planos/'+Date.now(),old);
+ set('app/plano',plano);
+ const av={...(get('avaliacoes/'+hoje)||{}),peso:A.corpo.peso,...(A.med.semfita?{}:A.med)};delete av.semfita;if(r.bf!=null)av.gordura=Math.round(r.bf*10)/10;av.metodo=r.bf!=null?'fita, método da Marinha dos EUA, medida pelo próprio usuário':'sem fita';set('avaliacoes/'+hoje,av);
+ set('registros/'+hoje,{...(get('registros/'+hoje)||{}),peso:A.corpo.peso});
+ location.href='index.html#hoje'}
+render();
+</script>
+</body>
+</html>
