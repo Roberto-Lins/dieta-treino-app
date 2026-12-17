@@ -122,6 +122,7 @@ body{padding-bottom:0;min-height:100dvh}
  <div class="foot"><button class="btn" id="next">Começar</button><button class="skip" id="skip" hidden>Não tenho fita agora</button></div>
 </div>
 <script src="alimentos.js"></script>
+<script src="calculo.js"></script>
 <script src="gerador.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -140,7 +141,7 @@ const ic=x=>I[x]||x;
 const Q=[
  {id:'intro',tipo:'intro'},
  {id:'triagem',mod:'dieta',tipo:'multi',titulo:'Antes de tudo: alguma destas vale para você?',help:'O app monta sugestões para adultos saudáveis. Nestes casos, o plano precisa ser feito com um profissional.',
-  ops:[['gest','Gestante ou amamentando'],['menor','Tenho menos de 18 anos'],['doenca','Diabetes, doença do coração, dos rins ou do fígado'],['ta','Tenho ou já tive transtorno alimentar'],['remedio','Tomo remédio de uso contínuo'],['nenhuma','Nenhuma delas']],exclusivo:'nenhuma'},
+  ops:[['gest','Gestante ou amamentando'],['menor','Tenho menos de 18 anos'],['doenca','Diabetes, doença do coração, dos rins ou do fígado'],['ta','Tenho ou já tive transtorno alimentar'],['remedio','Tomo remédio de uso contínuo'],['sintoma','Dor no peito, tontura, pressão alta ou lesão'],['nenhuma','Nenhuma delas']],exclusivo:'nenhuma'},
  {id:'sexo',mod:'aval',tipo:'um',titulo:'Sexo biológico',help:'As fórmulas de gasto calórico e de gordura corporal mudam entre homens e mulheres.',ops:[['m','Masculino'],['f','Feminino']],layout:'two'},
  {id:'corpo',mod:'aval',tipo:'nums',titulo:'Idade e altura',help:'Role para cima ou para baixo. Altura sem tênis.',
   campos:[['idade','Idade','anos',18,90,1],['altura','Altura','cm',140,215,1]]},
@@ -179,7 +180,7 @@ function body(q){
  if(q.tipo==='nums')return h+`<div class="rodas">${q.campos.map(([k,t,u,mi,ma,st])=>roda(k,t,u,mi,ma,st,A.corpo[k],q.campos.length===1)).join('')}</div>`;
  const cls=q.tipo.startsWith('chips')?'chipset':('opts'+(q.layout==='two'?' two':''));
  let extra='';if(q.id==='triagem'&&blocked())extra=`<div class="stop" style="margin-top:16px"><b style="font-size:18px;font-stretch:115%">Procure um nutricionista e um médico</b><p class="small" style="margin:6px 0 0">Com o que você marcou, um plano automático pode fazer mal. O app ainda guarda suas medidas e registra treinos, mas não gera dieta.</p></div>`;
- if(q.id==='triagem'&&(A.triagem||[]).includes('remedio')&&!blocked())extra=`<div class="warn" style="margin-top:16px">${warnIc}<span>Alguns remédios mudam fome, peso e pressão no treino. Mostre o plano ao seu médico antes de começar.</span></div>`;
+ if(q.id==='triagem'&&(A.triagem||[]).some(x=>x==='remedio'||x==='sintoma')&&!blocked())extra=`<div class="warn" style="margin-top:16px">${warnIc}<span>${A.triagem.includes('sintoma')?'Com esses sinais, só comece a treinar depois de falar com um médico.':'Alguns remédios mudam fome, peso e pressão no treino. Mostre o plano ao seu médico antes de começar.'}</span></div>`;
  return h+`<div class="${cls}">${q.ops.map(o=>opt(q,o)).join('')}</div>${extra}`}
 const warnIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
 const blocked=()=>(A.triagem||[]).some(x=>['gest','menor','doenca','ta'].includes(x));
@@ -189,7 +190,7 @@ function roda(k,t,u,mi,ma,st,v,grande,def){const ini=v??def,int=Math.floor(ini+1
  return `<div class="rd${grande?' g':''}${v==null?' vazio':''}" data-k="${k}" data-min="${mi}" data-max="${ma}" data-u="${u}"><b>${t}</b><div class="cols">${col(Array.from({length:ma-mi+1},(_,i)=>mi+i),int,'int',t+' em '+u)}${ds.length?col(ds,ds.includes(dec)?dec:0,'dec',t+', casa decimal'):''}<span class="u">${u}</span></div></div>`}
 function bindRodas(q){document.querySelectorAll('.rd').forEach(rd=>{const k=rd.dataset.k,ma=+rd.dataset.max,obj=rd.closest('[data-med]')?A.med:A.corpo,cols=[...rd.querySelectorAll('.col')];
  const alt=c=>c.firstElementChild.offsetHeight||46,marca=(c,i)=>{i=Math.max(0,Math.min(c.children.length-1,i));const o=c.querySelector('[data-on]');if(o!==c.children[i]){o&&o.removeAttribute('data-on');c.children[i].setAttribute('data-on','')}c.setAttribute('aria-valuenow',c.children[i].dataset.v);c.dataset.at=i};
- const grava=()=>{const [a,b]=cols.map(c=>+c.children[+c.dataset.at].dataset.v);obj[k]=Math.min(ma,a+(b||0)/10);if(rd.classList.contains('vazio'))rd.classList.remove('vazio');const e=rd.querySelector('.est');if(e)e.textContent=e.dataset.ok;upd(q)};
+ const grava=()=>{const [a,b]=cols.map(c=>+c.children[+c.dataset.at].dataset.v);obj[k]=Math.min(ma,a+(b||0)/10);if(obj===A.med)delete A.med.semfita;if(rd.classList.contains('vazio'))rd.classList.remove('vazio');const e=rd.querySelector('.est');if(e)e.textContent=MED().every(([k])=>A.med[k]!=null)&&Calculo.confere(A.sexo,A.corpo.altura,A.med)||e.dataset.ok;upd(q)};
  const vai=(c,i)=>c.scrollTo({top:Math.max(0,Math.min(c.children.length-1,i))*alt(c),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  cols.forEach(c=>{const ini=+c.dataset.at;marca(c,ini);c.scrollTop=ini*alt(c);let mexeu=false;
   ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>c.addEventListener(ev,()=>{mexeu=true},{passive:true}));
@@ -204,7 +205,7 @@ function bind(q){
   upd(q)});
  bindRodas(q);
  if(q.tipo==='medidas')bindMed()}
-function ok(q){if(q.tipo==='intro'||q.tipo==='nums'||q.tipo==='resultado')return true;if(q.tipo==='medidas')return MED().every(([k])=>A.med[k]!=null);if(q.id==='triagem')return (A.triagem||[]).length>0&&!blocked();const v=A[q.id];return Array.isArray(v)?v.length>0:v!=null}
+function ok(q){if(q.tipo==='intro'||q.tipo==='nums'||q.tipo==='resultado')return true;if(q.tipo==='medidas')return MED().every(([k])=>A.med[k]!=null)&&!Calculo.confere(A.sexo,A.corpo.altura,A.med);if(q.id==='triagem')return (A.triagem||[]).length>0&&!blocked();const v=A[q.id];return Array.isArray(v)?v.length>0:v!=null}
 function upd(q){const b=$('#next');b.disabled=!ok(q);b.textContent=q.tipo==='intro'?'Começar':q.tipo==='resultado'?'Ver meu plano':q.tipo==='medidas'?'Calcular meu plano':q.id==='peso'?`Confirmar ${A.corpo.peso.toFixed(1).replace('.',',')} kg`:'Continuar';
  b.style.display=(['um'].includes(q.tipo)||(q.tipo==='chips'))?'none':'';}
 function go(d){const qs=vis();const np=pos+d;if(np<0||np>=qs.length)return;dir=d;pos=np;render();scrollTo(0,0)}
@@ -225,41 +226,26 @@ function medidas(){const ms=MED();if(!ms.some(m=>m[0]===medAt))medAt=ms[0][0];co
  <div class="mtabs">${ms.map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===medAt}">${t}${A.med[k]!=null?' ✓':''}</button>`).join('')}</div>
  <div class="guide"><div id="figBox">${fig(medAt)}</div><div class="howto"><b>${g.t}</b><ul>${g.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
  <div data-med>${roda(medAt,ms.find(m=>m[0]===medAt)[1],'cm',20,200,.5,A.med[medAt],true,{pescoco:38,abdome:90,cintura:75,quadril:100}[medAt]).replace('class="rd g','class="rd m').replace(/<\/div>$/,`<p class="est" data-ok="Anotado. Meça 2 vezes e use a média.">${A.med[medAt]!=null?'Anotado. Meça 2 vezes e use a média.':'Role até a sua medida ou toque no número.'}</p></div>`)}</div>
- <div class="warn">${warnIc}<span><b>Medida errada muda o plano inteiro.</b> 2 cm a mais no abdome podem somar uns 2 pontos de gordura e mudar as calorias. Meça sempre no mesmo ponto, de manhã, antes de comer.</span></div>`}
+ <div class="warn">${warnIc}<span><b>Medida errada muda o plano inteiro.</b> ${A.sexo==='f'?'2 cm a mais na cintura somam perto de 1 ponto de gordura':'2 cm a mais no abdome somam de 1 a 2 pontos de gordura'} e mudam a dieta. Meça sempre no mesmo ponto, de manhã, antes de comer.</span></div>`}
 function bindMed(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{medAt=b.dataset.m;const sec=$('#stage .q');sec.innerHTML=medidas();sec.style.animation='none';bind(vis()[pos]);upd(vis()[pos])})}
-/* ===== cálculo (mesmas fórmulas da skill) ===== */
-function calc(){const c=A.corpo,m=A.med,f=A.sexo==='f',log10=Math.log10;let bf=null,metodo='';
- if(!m.semfita&&m.pescoco){if(!f&&m.abdome&&m.abdome>m.pescoco){bf=86.010*log10(m.abdome-m.pescoco)-70.041*log10(c.altura)+36.76;metodo='fita, método da Marinha dos EUA'}
-  if(f&&m.cintura&&m.quadril){bf=163.205*log10(m.cintura+m.quadril-m.pescoco)-97.684*log10(c.altura)-78.387;metodo='fita, método da Marinha dos EUA'}}
- const mif=10*c.peso+6.25*c.altura-5*c.idade+(f?-161:5);let tmb=mif,eq='Mifflin-St Jeor';
- if(bf!=null){const mm=c.peso*(1-bf/100);tmb=Math.round((370+21.6*mm+mif)/2);eq='média de Mifflin e Katch-McArdle'}
- const neat={sent:1.2,pe:1.35,bracal:1.5}[A.rotina]||1.2;const pas=+(A.passos||6);const dias=+(A.dias||3),tempo=+(A.tempo||45);
- const passoKcal=Math.max(0,pas-3)*1000*.4*c.peso/1000;const treinoKcal=dias*tempo*(A.modal==='corr'?9:A.modal==='ambos'?6.5:4.5)*c.peso/70/7;
- const get=Math.round((tmb*neat+passoKcal+treinoKcal)/.9/10)*10;
- const adj={cut:bf!=null&&bf>(f?32:25)?-.22:-.18,bulk:+.08,recomp:-.08,corrida:0,saude:0}[A.obj]??0;
- let meta=Math.round(get*(1+adj)/10)*10;meta=Math.max(meta,Math.round(tmb*1.05/10)*10);
- const imc=c.peso/(c.altura/100)**2,pref=imc>=30?(22.5*(c.altura/100)**2)+.25*(c.peso-22.5*(c.altura/100)**2):c.peso;
- const p=Math.round(pref*({cut:2.2,recomp:2.2,bulk:1.8,corrida:1.6,saude:1.6}[A.obj]||1.8)),g=Math.round(c.peso*(f?.9:.8)),cb=Math.max(0,Math.round((meta-p*4-g*9)/4));
- return {bf,metodo,tmb:Math.round(tmb),eq,get,meta,p,g,c:cb,adj,imc}}
-function divisao(){const d=+(A.dias||3),n=+(A.nivel||0);let k=A.divisao||'auto';if(A.modal==='corr')return [['Seg','Corrida leve 30–40 min'],['Qua','Intervalado'],['Sáb','Longão']].slice(0,Math.min(d,4));
- if(k==='auto')k=d<=3?'fb':d===4?'ul':n>=2?'ppl':'ul';
- const D={fb:['Corpo todo A','Corpo todo B','Corpo todo A'],ul:['Superior','Inferior','Superior','Inferior','Superior','Inferior'],ppl:['Empurrar','Puxar','Pernas','Empurrar','Puxar','Pernas'],abcd:['Peito e ombro','Costas','Braços','Pernas','Ombro e core']}[k];
- const sem=['Seg','Ter','Qua','Qui','Sex','Sáb'],pick={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]}[d];
- return pick.map((s,i)=>[sem[s],(D[i%D.length])+(A.modal==='ambos'&&i%2?' + corrida leve':'')])}
-function resultado(){const r=calc(),objT={cut:'para perder gordura',bulk:'para ganhar massa',recomp:'para recompor',corrida:'para correr melhor',saude:'para manter'}[A.obj]||'';
+/* ===== cálculo: calculo.js, com as mesmas contas da skill ===== */
+const calc=()=>Calculo.calcula(A);
+const SEM={seg:'Seg',ter:'Ter',qua:'Qua',qui:'Qui',sex:'Sex',sab:'Sáb',dom:'Dom'};
+const divisao=()=>Gerador.treino(A).dias.map(d=>[SEM[d.dia],d.nome+(A.modal==='ambos'&&d.exercicios.some(e=>e.figura==='corrida')?' + corrida leve':'')]);   // o mesmo treino que vai para o app
+function resultado(){const r=calc(),objT={cut:'para perder gordura',bulk:'para ganhar massa',recomp:'para recompor',corrida:'para correr melhor',saude:'para manter'}[r.recusa?'saude':A.obj]||'';
  return `<div class="res-hero"><div class="kicker">Seu plano está pronto</div><div class="muted small">Meta diária ${objT}</div><div class="big count" data-to="${r.meta}">0</div><div class="muted small">kcal por dia</div></div>
- <div class="res-grid"><div class="kpi"><b class="count" data-to="${r.p}">0</b><span>g de proteína</span><i style="--p:100%;--k:var(--prot)"></i></div><div class="kpi"><b class="count" data-to="${r.c}">0</b><span>g de carboidrato</span><i style="--p:100%;--k:var(--carb)"></i></div><div class="kpi"><b class="count" data-to="${r.g}">0</b><span>g de gordura</span><i style="--p:100%;--k:var(--gord)"></i></div><div class="kpi"><b>${r.bf!=null?r.bf.toFixed(0).replace('.',',')+'%':'—'}</b><span>${r.bf!=null?'gordura corporal estimada':'sem medidas de fita'}</span></div></div>
- <div class="mod"><h3>De onde vem esse número</h3><p class="why">Metabolismo de repouso <b>${r.tmb} kcal</b> (${r.eq}). Gasto total estimado <b>${r.get} kcal</b> com rotina, passos e treino. ${r.adj<0?`Déficit de ${Math.round(-r.adj*100)}%`:r.adj>0?`Superávit de ${Math.round(r.adj*100)}%`:'Manutenção'} sobre o gasto.${r.bf==null?' Sem as medidas, o erro fica maior: meça assim que puder.':''}</p><p class="why">É um ponto de partida. Depois de 2 semanas de pesagens, o app recalcula pelo que a balança mostrou.</p></div>
+ <div class="res-grid"><div class="kpi"><b class="count" data-to="${r.p}">0</b><span>g de proteína</span><i style="--p:100%;--k:var(--prot)"></i></div><div class="kpi"><b class="count" data-to="${r.c}">0</b><span>g de carboidrato</span><i style="--p:100%;--k:var(--carb)"></i></div><div class="kpi"><b class="count" data-to="${r.g}">0</b><span>g de gordura</span><i style="--p:100%;--k:var(--gord)"></i></div><div class="kpi"><b>${r.bf!=null?r.bf.toFixed(1).replace('.',',')+'%':'—'}</b><span>${r.bf!=null?'gordura corporal estimada':'sem medidas de fita'}</span></div></div>
+ ${r.avisos.map(x=>`<div class="warn" style="margin-bottom:12px">${warnIc}<span>${x}</span></div>`).join('')}<div class="mod"><h3>De onde vem esse número</h3><p class="why">Metabolismo de repouso <b>${r.tmb} kcal</b> (${r.eq}). Gasto total estimado <b>${r.get} kcal</b> com rotina, passos e treino${r.media?' (média de três métodos, que deram valores diferentes)':''}. ${r.adj<0?`Déficit de ${Math.round(-r.adj*100)}%`:r.adj>0?`Superávit de ${Math.round(r.adj*100)}%`:'Manutenção'} sobre o gasto.${r.bf==null?' Sem as medidas, o erro fica maior: meça assim que puder.':''}</p><p class="why">É um ponto de partida. Depois de 2 semanas, refaça o questionário com o peso médio novo.</p></div>
  <div class="mod" style="margin-top:12px;--c:var(--treino)"><h3>Sua semana de treino</h3><div class="split">${divisao().map(([d,t])=>`<div><b>${d}</b><span>${t}</span></div>`).join('')}</div></div>`}
 function countUp(){document.querySelectorAll('.count').forEach(el=>{const to=+el.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('pt-BR');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 new MutationObserver(()=>{if(document.querySelector('.res-hero'))countUp()}).observe($('#stage'),{childList:true});
 /* ===== salva o plano gerado no celular e abre o app ===== */
-function salvar(){const r=calc(),hoje=new Date().toISOString().slice(0,10),T=(id,v)=>{const q=Q.find(x=>x.id===id);const o=q&&q.ops&&q.ops.find(o=>o[0]===v);return o?o[1]:v};
+function salvar(){const r=calc(),hoje=Calculo.hoje(),T=(id,v)=>{const q=Q.find(x=>x.id===id);const o=q&&q.ops&&q.ops.find(o=>o[0]===v);return o?o[1]:v};
  const perfil={'Objetivo':T('obj',A.obj),'Idade':A.corpo.idade+' anos','Altura':A.corpo.altura+' cm','Peso inicial':String(A.corpo.peso).replace('.',',')+' kg',
   'Composição':r.bf!=null?r.bf.toFixed(1).replace('.',',')+'% de gordura (fita, método da Marinha dos EUA)':'sem medidas de fita: meça assim que puder',
   'Treino':`${T('modal',A.modal)}, ${A.dias} dias por semana, ${T('tempo',A.tempo)} por treino`,'Experiência':T('nivel',A.nivel),'Rotina':T('rotina',A.rotina)+', '+T('passos',A.passos)+' passos',
   'Comida':T('preparo',A.preparo)+'; orçamento '+T('orcamento',A.orcamento).toLowerCase(),'Não come':(A.naocome||[]).filter(x=>x!=='nenhum').map(x=>T('naocome',x).toLowerCase()).join(', ')||'come de tudo'};
- const plano=Gerador.gera(A,r,{perfil,respostas:A});
+ const plano=Gerador.gera(A,r,{perfil,respostas:A,calculo:Calculo.VERSAO});
  const set=(k,v)=>localStorage.setItem('dt:'+k,JSON.stringify(v)),get=k=>{try{return JSON.parse(localStorage.getItem('dt:'+k)||'null')}catch{return null}};
  const old=localStorage.getItem('dt:app/plano');if(old)localStorage.setItem('dt:historico_planos/'+Date.now(),old);
  set('app/plano',plano);

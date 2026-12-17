@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><style>iframe{width:390px;height:844px;border:0}</style><script>
+const dorme=ms=>new Promise(r=>setTimeout(r,ms)),ate=async(f,ms=8000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{const v=f();if(v)return v}catch{}await dorme(30)}throw new Error('tempo esgotado: '+f)};
+(async()=>{const S={perguntas:[],erros:[]};let f,d;try{const P=await (await fetch('/dados')).json();localStorage.clear();
+ f=document.createElement('iframe');f.src='inicio.html';document.body.append(f);await new Promise(r=>f.onload=r);f.contentWindow.addEventListener('error',e=>S.erros.push(e.message));d=f.contentDocument;
+ const rola=async(rd,c,v)=>{const col=d.querySelector(rd+' .col.'+c);if(!col)return;const i=[...col.children].findIndex(x=>x.dataset.v==v);if(i<0)throw new Error('a roda não tem o valor '+v);col.dispatchEvent(new Event('pointerdown'));col.scrollTop=i*col.firstElementChild.offsetHeight;await ate(()=>+col.dataset.at===i);col.children[i].click();await dorme(40)};
+ const num=async(rd,v)=>{await rola(rd,'int',Math.floor(v+1e-9));await rola(rd,'dec',Math.round((v-Math.floor(v+1e-9))*10))};
+ const ORDEM={'Antes de tudo':'triagem','Sexo':'sexo','Idade e altura':'corpo','Quanto você pesa':'peso','Qual é o objetivo':'obj','Há quanto':'nivel','Onde você vai':'modal','Quantos dias':'dias','Quanto tempo':'tempo','Como você gosta':'divisao','Que tipo':'metodo','Como é o seu dia':'rotina','Quantos passos':'passos','Quantas refe':'refeicoes','Como a sua':'preparo','O que você não':'naocome','Quanto dá':'orcamento','Você tem ou toma':'supl','Medidas com':'medidas'};
+ for(let n=0;n<40;n++){const q=await ate(()=>d.querySelector('#stage .q:not(.out)'));await dorme(80);const prox=d.querySelector('#next');
+  if(q.querySelector('.res-hero')){await dorme(1500);S.resultado=q.innerText.replace(/\n+/g,' | ');break}
+  const h=(q.querySelector('h1,h2')||{}).textContent||'',id=Object.entries(ORDEM).find(([k])=>h.startsWith(k))?.[1],antes=q;let r=null;
+  if(!id)prox.click();
+  else if(id==='corpo'){await num('[data-k=idade]',P.idade);await num('[data-k=altura]',P.altura);r=[P.idade,P.altura];prox.click()}
+  else if(id==='peso'){await num('[data-k=peso]',P.peso);r=prox.textContent;prox.click()}
+  else if(id==='medidas'){const ks=[...d.querySelectorAll('[data-m]')].map(b=>b.dataset.m);if(!P.med){d.querySelector('#skip').click();r='não tenho fita'}
+   else{for(const k of ks){d.querySelector(`[data-m=${k}]`).click();await dorme(60);await num('[data-k='+k+']',P.med[k])}r=ks.map(k=>k+' '+P.med[k]).join(', ');if(prox.disabled){S.bloqueio=d.querySelector('.est').textContent;S.perguntas.push([h,r]);break}prox.click()}}
+  else{const vs=[].concat(P[id]);for(const v of vs){const b=d.querySelector(`.opt[data-v="${v}"]`);if(!b)throw new Error(`"${h}": sem a opção ${v}; tem ${[...d.querySelectorAll('.opt')].map(x=>x.dataset.v)}`);b.click();await dorme(40)}r=[...d.querySelectorAll('.opt[aria-pressed=true] b')].map(x=>x.textContent).join(', ');
+   if(getComputedStyle(prox).display!=='none'){if(prox.disabled){S.bloqueio=(d.querySelector('.stop')||{}).innerText||'botão travado';S.perguntas.push([h,r]);break}prox.click()}}
+  S.perguntas.push([h||'intro',r]);await ate(()=>{const z=d.querySelector('#stage .q:not(.out)');return z&&z!==antes})}
+ if(S.resultado){d.querySelector('#next').click();await ate(()=>localStorage.getItem('dt:app/plano'));await ate(()=>f.contentDocument.querySelector('#kpis')?.innerText.length>5);await dorme(600);const D=f.contentDocument;
+  S.telaHoje=D.querySelector('#v-hoje').innerText.replace(/\n+/g,' | ').slice(0,900);f.contentWindow.location.hash='#dieta';await dorme(600);S.telaDieta=D.querySelector('#v-dieta').innerText.replace(/\n+/g,' | ').slice(0,900);
+  S.plano=JSON.parse(localStorage.getItem('dt:app/plano'));delete S.plano.respostas;S.avaliacao=Object.fromEntries(Object.keys(localStorage).filter(k=>/avaliacoes|registros/.test(k)).map(k=>[k,JSON.parse(localStorage.getItem(k))]))}
+ }catch(e){S.erros.push(String(e&&e.message||e))}
+ await fetch('/fim',{method:'POST',body:JSON.stringify(S)})})()
+</script>

@@ -36,7 +36,7 @@
   </div>
   <div class="kpis" id="kpis"></div>
  </div></div>
- <div class="wrap body"><div class="grid">
+ <div class="wrap body"><div id="aviso"></div><div class="grid">
   <div class="mod s7"><h3>Registro do dia <small id="regStatus"></small></h3>
    <form id="fReg" class="form">
     <div style="grid-column:1/-1"><label for="rPeso">Peso em jejum (kg)</label><div class="stepper"><button type="button" data-step="-0.05" aria-label="Diminuir 50 gramas">−</button><input id="rPeso" inputmode="decimal" placeholder="75,0"><button type="button" data-step="0.05" aria-label="Aumentar 50 gramas">+</button></div></div>
@@ -99,7 +99,7 @@
 
 <!-- AVALIAÇÃO -->
 <section class="view" id="v-avaliacao">
- <div class="band" style="--c:var(--aval)"><div class="wrap"><div class="kicker">Avaliação</div><h1>Medidas</h1><p class="sub">Perfil, medidas da fita e o histórico. O percentual de gordura sai na consulta.</p></div></div>
+ <div class="band" style="--c:var(--aval)"><div class="wrap"><div class="kicker">Avaliação</div><h1>Medidas</h1><p class="sub">Perfil, medidas da fita e o histórico. Com pescoço e abdome (homem) ou pescoço, cintura e quadril (mulher), o app calcula a gordura.</p></div></div>
  <div class="wrap body"><div class="grid">
   <div class="mod s5" id="perfil"></div>
   <div class="mod s7"><h3>Nova medida <small id="avStatus"></small></h3>
@@ -134,7 +134,7 @@
    <p class="small muted" style="margin-top:10px">Se você fez uma consulta e recebeu um arquivo de plano, importe aqui: ele substitui o plano automático. O backup leva pesos, cargas e medidas para o próximo retorno.</p>
    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><button class="btn" id="bkImp" style="--c:var(--cons);color:#04121f">Importar consulta</button><button class="btn ghost" id="bkExp">Exportar backup</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></div>
    <p class="small muted" id="bkInfo" style="margin:12px 0 0"></p></details>
-  <div class="mod"><h3>Sobre os cálculos</h3><p class="small muted">Gasto calórico por Mifflin-St Jeor e Katch-McArdle; gordura corporal pelo método da Marinha dos EUA; alimentos da Tabela Brasileira de Composição de Alimentos (TACO, NEPA/Unicamp, 4ª edição); medidas caseiras da UFG. Este app dá sugestões educativas e não substitui consulta com nutricionista, médico ou educador físico.</p></div>
+  <div class="mod"><h3>Sobre os cálculos</h3><p class="small muted">Metabolismo por Mifflin-St Jeor ou, para quem treina há mais de 2 anos, Ten Haaf, Cunningham ou Tinsley; gasto somando rotina, passos e treino (Compêndio de Atividades Físicas); gordura corporal pelo método da Marinha dos EUA; alimentos da Tabela Brasileira de Composição de Alimentos (TACO, NEPA/Unicamp, 4ª edição); medidas caseiras da UFG. Este app dá sugestões educativas e não substitui consulta com nutricionista, médico ou educador físico.</p></div>
  </div>
 </section>
 <div class="v3d" id="v3d" hidden role="dialog" aria-modal="true" aria-labelledby="v3dT"><div class="v3d-in">
@@ -146,6 +146,16 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>try{if(!localStorage.getItem("dt:app/plano")&&location.hash!=="#config")location.replace("inicio.html")}catch(e){}</script>
+<script src="alimentos.js"></script>
+<script src="calculo.js"></script>
+<script src="gerador.js"></script>
+<script>
+/* Até a 1.0.1 a gordura corporal saía errada (fórmula em polegadas recebendo cm). Refaz uma vez o plano automático salvo e as medidas. */
+try{const K='dt:app/plano',p=JSON.parse(localStorage.getItem(K)||'null'),n=Calculo.corrige(p,Gerador.gera);
+ if(n){localStorage.setItem('dt:historico_planos/antes-correcao-'+Date.now(),JSON.stringify(p));
+  for(const k of Object.keys(localStorage).filter(k=>k.startsWith('dt:avaliacoes/'))){const a=JSON.parse(localStorage.getItem(k)||'null');if(a&&a.gordura!=null&&/pelo próprio usuário/.test(a.metodo||'')){const g=Calculo.gordura(n.respostas.sexo,n.respostas.corpo.altura,a);if(g!=null)a.gordura=Math.round(g*10)/10;else delete a.gordura;localStorage.setItem(k,JSON.stringify(a))}}
+  localStorage.setItem(K,JSON.stringify(n))}}catch(e){console.error('correção do plano',e)}
+</script>
 <script src="localdb.js"></script>
 <script src="gym3d.js"></script>
 <script src="comofazer.js"></script>
@@ -225,7 +235,7 @@ function setRings(root,t,m){if(!root)return;for(const c of root.querySelectorAll
 const EMPTY_D='<div class="empty"><b>O plano sai da primeira consulta</b>Anamnese, medidas e cálculos primeiro. Depois cada refeição aparece aqui com o prato, as gramas e as medidas caseiras.</div>';
 function renderDieta(){const p=S.plano,m=p?.metas,t=macDia();
  $('#dietaAt').textContent=p?.atualizado?'Plano de '+fD(p.atualizado):'Aguardando consulta';
- $('#metas').innerHTML=m?`<div class="small muted">Meta do dia</div><div class="big">${f0(m.kcal)}</div><div class="small muted" style="margin:4px 0 6px">kcal${m.base?' · '+esc(m.base):''}</div>${macBars(m,{p:m.p,c:m.c,g:m.g})}`:'<div class="empty"><b>Metas pendentes</b>Saem do metabolismo, do gasto do dia e do objetivo.</div>';
+ $('#metas').innerHTML=m?`<div class="small muted">Meta do dia</div><div class="big">${f0(m.kcal)}</div><div class="small muted" style="margin:4px 0 6px">kcal${m.base?' · '+esc(m.base):''}</div>${(()=>{const z=(p.refeicoes||[]).reduce((a,x)=>({p:a.p+(x.p||0),c:a.c+(x.c||0),g:a.g+(x.g||0)}),{p:0,c:0,g:0});return z.p?'<div class="small muted">Cardápio / meta</div>'+macBars(m,z):macBars(m,{p:m.p,c:m.c,g:m.g})})()}`:'<div class="empty"><b>Metas pendentes</b>Saem do metabolismo, do gasto do dia e do objetivo.</div>';
  if(m){if(!$('#hojeMac .rings'))$('#hojeMac').innerHTML=ringsHTML(t,m);setRings($('#hojeMac'),t,m)}else $('#hojeMac').innerHTML='<div class="empty"><b>Marque o que comeu</b>Quando o plano existir, cada refeição marcada enche os anéis.</div>';
  dayLine($('#dayLine2'),false);
  $('#meals').innerHTML=p?.refeicoes?.length?p.refeicoes.map(mealCard).join(''):EMPTY_D;
@@ -298,7 +308,10 @@ function demoEx(){const d=[{nome:'Supino reto',series:3,reps:'6–10',rir:'1–2
  return `<p class="small muted" style="grid-column:1/-1">Exemplo de como os exercícios vão aparecer. A sua ficha substitui isto depois da consulta.</p>`+d.map((e,i)=>exCard(e,i,false)).join('')}
 
 /* ================= HOJE ================= */
-function renderHoje(){const p=S.plano,d=new Date();
+function renderAviso(){const c=S.plano?.corrigido,b=$('#aviso');let visto=false;try{visto=localStorage.getItem('aviso-correcao')==='1'}catch{}
+ const av=(S.plano?.avisos||[]).map(x=>`<div class="mod" style="margin-bottom:14px;--c:var(--hoje)"><p style="margin:0"><b>Atenção.</b> ${esc(x)}</p></div>`).join('');
+ b.innerHTML=av+(c&&!visto?`<div class="mod" style="margin-bottom:14px"><h3>Seu plano foi corrigido</h3><p>${c.gorduraAntes&&c.gordura?`A conta da gordura corporal tinha um erro: o app mostrava ${esc(c.gorduraAntes)}% e o certo é <b>${esc(c.gordura)}%</b>. `:''}Meta diária: de ${esc(c.kcalAntes)} para <b>${esc(c.kcal)} kcal</b>. O cardápio foi refeito com as suas mesmas respostas. ${c.treino?'O treino também foi refeito, mais adequado ao seu nível. Pesos e cargas continuam.':'Treino, pesos e cargas continuam iguais.'}</p><button class="btn" data-visto>Entendi</button></div>`:'')}
+function renderHoje(){renderAviso();const p=S.plano,d=new Date();
  $('#hojeKick').textContent=d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
  $('#hojeTitulo').textContent=d.toLocaleDateString('pt-BR',{weekday:'long'}).replace(/-feira/,'').replace(/^./,c=>c.toUpperCase());
  dayLine($('#dayLine'),true);
@@ -306,7 +319,7 @@ function renderHoje(){const p=S.plano,d=new Date();
  $('#proxRef').innerHTML=i>=0?`<div class="small muted">Próxima refeição · ${esc(rs[i].horario||'')}</div><h3 style="margin-top:4px">${esc(rs[i].nome)}</h3><div class="prox"><div>${plateSVG(rs[i])}</div>${itemsHTML(rs[i].itens)}</div><button class="btn wide" style="--c:var(--dieta)" data-meal="${i}">Comi esta refeição</button>`
   :(rs.length?'<h3>Refeições do dia feitas</h3><p class="sub">Tudo marcado. Bom trabalho.</p>':'<div class="empty"><b>Dieta pendente</b>Começa pela consulta.</div>');
  const s=sessao(DIAS[d.getDay()]);
- $('#treinoMini').innerHTML=s?`<div class="small muted">Treino de hoje${p?.treino?.horario?' · '+esc(p.treino.horario):''}</div><h3 style="margin:4px 0 12px">${esc(s.nome)}</h3>${figHTML(s.exercicios?.[0]||{},1)}<div class="row" style="justify-content:space-between;margin-top:12px"><span class="small muted">${(s.exercicios||[]).length} exercícios</span><a class="btn" href="#treino" style="--c:var(--treino)">Abrir treino</a></div>`
+ $('#treinoMini').innerHTML=s?`<div class="small muted">Treino de hoje${p?.treino?.horario?' · '+esc(p.treino.horario):''}</div><h3 style="margin:4px 0 12px">${esc(s.nome)}</h3>${figHTML(s.exercicios?.[0]||{},1)}<div class="row" style="justify-content:space-between;margin-top:12px"><span class="small muted">${(s.exercicios||[]).length} ${(s.exercicios||[]).length===1?'exercício':'exercícios'}</span><a class="btn" href="#treino" style="--c:var(--treino)">Abrir treino</a></div>`
   :((p?.treino?.dias||[]).length?'<div class="small muted">Treino de hoje</div><h3 style="margin:4px 0 6px">Descanso</h3><p class="small muted">Bata a meta de passos e durma bem: é quando o músculo cresce.</p>':'<div class="empty"><b>Ficha pendente</b>Sai junto com a dieta.</div>');
  fillThumbs($('#treinoMini'));
  const r=S.reg,m=p?.metas||{},ult=S.regs.filter(x=>x.peso).slice(-1)[0],td=tendSem(),L=(r.agua||0)*.25;
@@ -377,6 +390,7 @@ document.addEventListener('click',async e=>{
  const ag=e.target.closest('[data-agua]');if(ag){const dlt=+ag.dataset.agua,n=Math.max(0,(S.reg.agua||0)+dlt);if(dlt>0){const b=$('.bottle');b.classList.remove('add');void b.getBoundingClientRect();b.classList.add('add')}saveReg({agua:n});return}
  const st=e.target.closest('[data-step]');if(st){const v=num($('#rPeso').value)??(S.regs.filter(x=>x.peso).slice(-1)[0]?.peso||0);$('#rPeso').value=(Math.round((v+ +st.dataset.step)*100)/100).toFixed(2).replace('.',',');return}
  const d=e.target.closest('[data-dia]');if(d){S.dia=d.dataset.dia;renderTreino();return}
+ if(e.target.closest('[data-visto]')){try{localStorage.setItem('aviso-correcao','1')}catch{}renderAviso();return}
  const pi=e.target.closest('[data-ex-i]');if(pi){irEx(+pi.dataset.exI);return}
  const ir=e.target.closest('[data-ir]');if(ir){irEx(car.i+ +ir.dataset.ir);return}
  const sh=e.target.closest('[data-shop]');if(sh){const i=+sh.dataset.shop,l=new Set(S.compras.marcados||[]);l.has(i)?l.delete(i):l.add(i);S.compras={marcados:[...l]};renderDieta();if(S.db)try{await S.db.doc('app/compras').set(S.compras)}catch{}return}
@@ -390,7 +404,9 @@ $('#fReg').addEventListener('submit',e=>{e.preventDefault();saveReg({peso:num($(
 $('#fAv').addEventListener('submit',async e=>{e.preventDefault();const id=$('#aData').value||today(),k={peso:'#aPeso',pescoco:'#aPescoco',cintura:'#aCintura',abdome:'#aAbdome',quadril:'#aQuadril',braco:'#aBraco',coxa:'#aCoxa',panturrilha:'#aPant'},doc={};
  for(const [n,s] of Object.entries(k)){const v=num($(s).value);if(v!=null)doc[n]=v}if(!Object.keys(doc).length){$('#avStatus').textContent='preencha ao menos uma medida';return}
  if(!S.db){$('#avStatus').textContent='não foi possível salvar neste celular';return}
- try{const o=await S.db.doc('avaliacoes/'+id).get();await S.db.doc('avaliacoes/'+id).set({...(o.exists?o.data():{}),...doc});$('#avStatus').textContent='medida salva';e.target.reset();$('#aData').value=today();S.avs=await docs('avaliacoes');renderAv()}catch(err){$('#avStatus').textContent='não salvou: '+(err.message||err)}});
+ try{const o=await S.db.doc('avaliacoes/'+id).get();const av={...(o.exists?o.data():{}),...doc},R=S.plano?.respostas;let msg='medida salva';
+   if(R?.corpo?.altura&&['pescoco','cintura','abdome','quadril'].some(x=>doc[x]!=null)&&av.pescoco&&(R.sexo==='f'?av.cintura&&av.quadril:av.abdome)){const ruim=Calculo.confere(R.sexo,R.corpo.altura,av);if(ruim){delete av.gordura;msg='medida salva. '+ruim}else{av.gordura=Math.round(Calculo.gordura(R.sexo,R.corpo.altura,av)*10)/10;av.metodo='fita, método da Marinha dos EUA, medida pelo próprio usuário';msg='medida salva: '+String(av.gordura).replace('.',',')+'% de gordura'}}
+   await S.db.doc('avaliacoes/'+id).set(av);$('#avStatus').textContent=msg;e.target.reset();$('#aData').value=today();S.avs=await docs('avaliacoes');renderAv()}catch(err){$('#avStatus').textContent='não salvou: '+(err.message||err)}});
 
 /* ================= DADOS ================= */
 const docs=async col=>{const q=await S.db.collection(col).get();return q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1)};

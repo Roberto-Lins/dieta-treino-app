@@ -31,6 +31,18 @@ async function responde(f,parar){const w=f.contentWindow;for(let n=0;n<40;n++){c
  s.contentDocument.querySelector('#next').click();await ate(()=>localStorage.getItem('dt:app/plano'));
  const pl=JSON.parse(localStorage.getItem('dt:app/plano'));t('sem fita, peso 120,4 chega ao plano',pl.respostas.corpo.peso===120.4||pl.respostas.corpo.peso);
  s.remove();
+ {// plano salvo pela 1.0.1, com a gordura errada: corrige uma vez, guarda o antigo, mantém treino e cargas
+  const ls={};for(const k of Object.keys(localStorage)){ls[k]=localStorage.getItem(k)}localStorage.clear();const velho=await (await fetch('/velho')).json();for(const k in velho)localStorage.setItem(k,velho[k]);
+  const antes=JSON.parse(velho['dt:app/plano']);localStorage.setItem('dt:cargas/x',JSON.stringify({data:'2026-12-15',exercicio:'Supino',series:[{kg:60,reps:8}]}));
+  const m=await tela('index.html#hoje');await dorme(700);const n=JSON.parse(localStorage.getItem('dt:app/plano')),D=m.contentDocument;
+  t('plano antigo: 31,7% vira 25,2',n.perfil['Composição'].startsWith('25,2')&&antes.perfil['Composição'].startsWith('31,7%')||n.perfil['Composição']);
+  t('plano antigo: treino e cargas mantidos',JSON.stringify(n.treino)===JSON.stringify(antes.treino)&&!!localStorage.getItem('dt:cargas/x'));
+  t('plano antigo: cópia guardada',Object.keys(localStorage).some(k=>k.includes('antes-correcao')));
+  t('avaliação antiga corrigida',Object.keys(localStorage).filter(k=>/avaliacoes/.test(k)).every(k=>JSON.parse(localStorage.getItem(k)).gordura===25.2));
+  t('aviso aparece',/25,2/.test(D.querySelector('#aviso').textContent));D.querySelector('[data-visto]').click();
+  const m2=await tela('index.html#avaliacao');await dorme(500);const E=m2.contentDocument;t('aviso não volta',!E.querySelector('[data-visto]'));
+  E.querySelector('#aPescoco').value='41';E.querySelector('#aAbdome').value='100';E.querySelector('#fAv').requestSubmit();await dorme(300);t('nova medida já mostra a gordura',/24,5%/.test(E.querySelector('#avStatus').textContent)||E.querySelector('#avStatus').textContent);
+  m.remove();m2.remove();localStorage.clear();for(const k in ls)localStorage.setItem(k,ls[k])}
  // treino sempre no dia de hoje
  const hj=['dom','seg','ter','qua','qui','sex','sab'][new Date().getDay()];if(!pl.treino.dias.some(x=>x.dia===hj))pl.treino.dias[0].dia=hj;
  const dia=pl.treino.dias.find(x=>x.dia===hj);dia.exercicios.push({nome:'Corrida leve depois do treino',figura:'corrida',series:1,reps:'20–25 min em ritmo de conversa',rir:'—',descanso:'—'});localStorage.setItem('dt:app/plano',JSON.stringify(pl));

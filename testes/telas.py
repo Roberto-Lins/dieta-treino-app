@@ -10,6 +10,8 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         if s.path=='/telas':
             b=PAG.encode();s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
+        elif s.path=='/velho':
+            b=open(A+'/plano-1.0.1.json','rb').read();s.send_response(200);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
         elif s.path=='/espera':fim.wait(100);time.sleep(.3);s.send_response(204);s.end_headers()   # segura o load (e a foto) até o teste acabar
         else:super().do_GET()
     def do_POST(s):dados.update(json.loads(s.rfile.read(int(s.headers['Content-Length']))));s.send_response(204);s.end_headers();fim.set()

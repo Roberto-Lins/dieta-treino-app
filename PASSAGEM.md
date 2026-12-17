@@ -1,19 +1,30 @@
 # Passagem: dieta-treino-app
 
-Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.1 (`com.invisia.dietatreino`, versionCode 2); APK publicado ainda é o 1.0.0.
+Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.2 (`com.invisia.dietatreino`, versionCode 3).
 
 ## Estado
 
-- Código completo da 1.0.0 neste repositório: questionário de toque, cardápio em gramas (TACO), treino de academia e corrida com 3D, tudo offline.
-- Release [v1.0.0](https://github.com/Roberto-Lins/dieta-treino-app/releases/tag/v1.0.0) publicada; o conteúdo web do APK é idêntico ao de `web/`.
-- `node engine/teste.js` roda os 4 perfis sem erro:
+**A 1.0.0 (publicada) e a 1.0.1 calculam a gordura corporal errada. Não divulgar; publicar a 1.0.2.**
 
-| Perfil | Alvo (kcal/P/C/G) | Obtido | Desvio kcal | Desvio proteína |
-|---|---|---|---|---|
-| Homem recomposição | 2500/176/311/61 | 2490/178/318/56 | -0,4% | 1,1% |
-| Mulher vegetariana | 1650/120/180/50 | 1773/111/196/67 | 7,5% | -7,5% |
-| Corredor sem glúten | 2700/120/420/60 | 2586/126/401/51 | -4,2% | 5,0% |
-| Ganho de massa, 6 refeições | 3100/122/524/54 | 3010/131/495/55 | -2,9% | 7,4% |
+**Corrigido na 1.0.2:**
+- Gordura corporal: a equação da Marinha usava coeficientes de polegadas com medidas em centímetros (+6,5 pontos no homem, +26,5 na mulher). Agora usa a versão métrica.
+- Contas em `web/calculo.js`, iguais às de `calculos.py` da skill `nutricionista` (metabolismo, gasto com conferência cruzada, meta, macros, água).
+- Plano automático antigo é refeito uma vez ao abrir (`Calculo.corrige`); o antigo fica em `historico_planos/`.
+- Cardápio fecha com a meta (antes, 26% dos perfis simulados ficavam fora). Quando não dá, o app avisa.
+- Sem déficit para quem está magro; piso de calorias; avisos de saúde salvos no plano.
+- Treino cabe no tempo pedido; corrida e exercícios conforme nível, peso e idade.
+- Lista de compras em peso cru; data local (depois das 21h gravava no dia seguinte).
+
+**Testes (rodar antes de publicar):**
+- `python3 testes/paridade.py`: app x skill em 2.000 pessoas.
+- `node testes/varre.js 4000`: cardápio, treino e todos os defeitos já encontrados.
+- `python3 testes/telas.py`: telas no Brave do Windows, incluindo a correção do plano antigo.
+- `python3 testes/pessoa.py pessoa.json`: responde ao questionário real como uma pessoa e devolve o plano.
+
+**Limites conhecidos:**
+- Vegano (sem ovo e sem leite) com meta alta: o cardápio repete muito tofu e soja e pode não fechar a proteína; o app avisa.
+- Gasto acima de uns 4.200 kcal com 3 refeições não fecha; o app sugere mais refeições.
+- O gasto não se recalcula sozinho pelo peso registrado; é preciso refazer o questionário.
 
 **Novo na 1.0.1:**
 - Questionário: peso, idade, altura e medidas em roda vertical que rola (antes, botão de 0,1 em 0,1).
@@ -22,17 +33,16 @@ Atualizado em 2026-12-16. App Android "Dieta e treino", código na versão 1.0.1
 - `python3 testes/telas.py` testa as telas no Brave do Windows (perfil temporário).
 
 **Falta:**
-- testar no celular o APK 1.0.1 (já gerado com `./montar-apk.sh`, mesma assinatura da 1.0.0) e então publicar a release v1.0.1;
+- testar no celular o APK 1.0.2 e então publicar a release v1.0.2;
 - testar a instalação e o 3D em celular (não há registro de teste neste repositório).
 
 **Problemas conhecidos:**
-- Perfil vegetariano: em um plano de emagrecimento, a dieta sai 7,5% acima das calorias, 34% acima da gordura e 7,5% abaixo da proteína. `teste.js` só imprime os números, não reprova desvio.
 - `android:allowBackup="true"` no manifesto permite que o Android copie os dados para a conta Google da pessoa, enquanto o README diz que tudo fica só no celular. Decidir: desligar ou corrigir o texto.
 
 ## Estrutura
 
 - `web/`: telas, motor 3D já compilado (`gym3d.js`), modelos e miniaturas.
-- `engine/`: gerador de dieta e treino. `engine/gerador.js` e `web/gerador.js` são **cópias idênticas**: mude os dois juntos.
+- `web/calculo.js` (contas) e `web/gerador.js` (cardápio e treino). `engine/gerador.js` é só um atalho. `engine/alimentos.json` e `web/alimentos.js` têm o mesmo conteúdo: mude os dois juntos.
 - `web/comofazer.js`: passo a passo dos exercícios, usado também no artefato e na skill `nutricionista`. Mudou aqui, copie para lá.
 - `android/`: WebView com `web/` embutido. `montar-apk.sh` gera o APK assinado.
 
