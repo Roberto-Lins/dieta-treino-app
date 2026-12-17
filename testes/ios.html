@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:8px;background:#444;display:grid;grid-template-columns:repeat(3,390px);gap:14px}iframe{width:390px;height:844px;border:0;background:#000}</style>
+<img src="/espera" style="display:none"><script>
+const B='/dieta-treino-app/',T=[],t=(n,v)=>T.push([n,v]),dorme=ms=>new Promise(r=>setTimeout(r,ms)),ate=async(q,f,ms=20000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{const v=await f();if(v)return v}catch{}await dorme(80)}throw new Error('tempo esgotado: '+q)};
+const tela=async u=>{const f=document.createElement('iframe');f.src=B+u;document.body.append(f);await new Promise(r=>f.onload=r);return f},nome=f=>f.contentWindow.location.pathname.slice(B.length);
+const pinta=f=>{const c=f.contentDocument.querySelector('#v3dStage canvas');return c&&!/Carregando|Não consegui/.test(f.contentDocument.querySelector('#v3dStage').textContent)};
+(async()=>{let erro='';try{
+ let f=await tela('');await ate('tela de instalar',()=>nome(f)==='instalar.html');t('sem instalar, mostra como instalar antes das perguntas',true);
+ f.contentDocument.querySelector('#seguir').click();await ate('questionário',()=>nome(f)==='inicio.html');t('"usar no navegador" leva ao questionário',true);f.remove();
+ const p=await (await fetch('/plano')).json();for(const k in p)localStorage.setItem(k,p[k]);
+ f=await tela('index.html#config');await ate('controle',()=>f.contentWindow.navigator.serviceWorker.controller);
+ await ate('guardar os bonecos',()=>/Tudo guardado/.test(f.contentDocument.querySelector('#pwa3d').textContent),60000);t('guarda o app e os bonecos no aparelho',true);
+ t('cartão do iPhone em Ajustes',!!f.contentDocument.querySelector('#pwaAmigo'));f.remove();
+ await fetch('/cai');
+ f=await tela('index.html#treino');t('abre sem internet',!!f.contentDocument.querySelector('#v-treino')||'não abriu');
+ const b=await ate('exercício',()=>f.contentDocument.querySelector('[data-v3d]'));b.click();await ate('3D sem internet',()=>pinta(f),30000);t('boneco 3D abre sem internet',true);
+ const ini=await tela('inicio.html');t('questionário abre sem internet',!!ini.contentWindow.Calculo&&!!ini.contentWindow.Gerador);ini.remove();
+ await fetch('/volta2');await fetch('/pedidos');localStorage.setItem('dt:cargas/x','{"data":"2026-12-15"}');
+ const g=await tela('index.html#config');await g.contentWindow.navigator.serviceWorker.getRegistration().then(r=>r.update());
+ const barra=await ate('aviso de versão nova',()=>g.contentDocument.querySelector('.pwa-barra .btn'));t('avisa que há versão nova',/Nova versão/.test(barra.parentNode.textContent));
+ t('antes de aceitar, segue na versão antiga',g.contentDocument.querySelector('#v-config h1').textContent==='Ajustes');
+ const ped=await (await fetch('/pedidos')).json();t('atualização baixa só o que mudou',ped.filter(x=>x!=='sw.js').join()==='index.html'||ped.join());
+ f.remove();barra.click();await ate('versão nova',()=>g.contentDocument.querySelector('#v-config h1').textContent==='Ajustes 2');t('atualiza com um toque',true);
+ t('dados continuam depois de atualizar',!!localStorage.getItem('dt:cargas/x')&&!!localStorage.getItem('dt:app/plano'));
+ for(const k of ['dt_desde','dt_soneca'])localStorage.setItem(k,Date.now()-15*864e5);localStorage.removeItem('dt_ultbackup');
+ const h=await tela('index.html#hoje');const l=await ate('lembrete',()=>h.contentDocument.querySelector('.pwa-barra'));t('lembra do backup depois de 14 dias',/backup/.test(l.textContent));
+ const k=await tela('index.html#treino');(await ate('exercício',()=>k.contentDocument.querySelector('[data-v3d]'))).click();await ate('3D',()=>pinta(k),30000);await dorme(1200);
+}catch(e){erro=String(e.message||e)}
+ await fetch('/fim',{method:'POST',body:JSON.stringify({testes:T,erro})})})();
+</script>

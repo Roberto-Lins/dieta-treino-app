@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gera o APK assinado. Precisa do Android SDK (ANDROID_HOME), JDK 17+ e Gradle 8.7.
 # A chave fica FORA do repositório: export DT_KEYSTORE=/caminho/dieta-treino.jks DT_KEY_PASS=senha
-set -e; cd "$(dirname "$0")"
+set -e; cd "$(dirname "$(readlink -f "$0")")/.."
 # Se existir, carrega DT_KEYSTORE e DT_KEY_PASS deste arquivo, que fica fora do repositório.
 VARS="${DT_ENV:-$HOME/chaves/dieta-treino/dieta-treino.env}"; if [ -f "$VARS" ]; then set -a; . "$VARS"; set +a; fi
 # Usa as ferramentas em ~/apps e ~/Android quando não houver outras configuradas.

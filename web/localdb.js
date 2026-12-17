@@ -46,10 +46,15 @@
   document.addEventListener('DOMContentLoaded', () => {
     const $ = s => document.querySelector(s), info = t => { const e = $('#bkInfo'); if (e) e.textContent = t };
     const ult = ls.getItem('dt_ultbackup'); if (ult) info('Último backup: ' + new Date(ult).toLocaleString('pt-BR'));
-    $('#bkExp') && $('#bkExp').addEventListener('click', () => {
+    $('#bkExp') && $('#bkExp').addEventListener('click', async () => {
       const j = exportar(), nome = 'backup-dieta-' + new Date().toISOString().slice(0, 10) + '.json';
       if (window.Android && Android.share) Android.share(j, nome);
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' })); a.download = nome; a.click() }
+      else {
+        const f = new File([j], nome, { type: 'application/json' });
+        let enviado = false;   // no iPhone, a folha de compartilhar salva em Arquivos; o download comum falha no app instalado
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); enviado = true } catch (e) { if (e.name === 'AbortError') return info('Backup cancelado.') } }
+        if (!enviado) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nome; a.click() }
+      }
       const agora = new Date().toISOString(); ls.setItem('dt_ultbackup', agora); info('Último backup: ' + new Date(agora).toLocaleString('pt-BR'));
     });
     $('#bkImp') && $('#bkImp').addEventListener('click', () => $('#bkFile').click());

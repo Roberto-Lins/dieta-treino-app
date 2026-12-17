@@ -1,12 +1,24 @@
 # Dieta e treino
 
-App Android gratuito e de código aberto que monta um plano de treino e um cardápio em gramas a partir de perguntas de toque. Funciona sem internet e sem conta: tudo fica salvo só no celular.
+App gratuito e de código aberto, para **Android** e **iPhone**, que monta um plano de treino e um cardápio em gramas a partir de perguntas de toque. Funciona sem internet e sem conta: tudo fica salvo só no celular.
 
 ## Instalar
 
-1. Baixe o `.apk` mais recente em **Releases**.
-2. Abra o arquivo no celular. O Android vai avisar que é de fonte desconhecida: toque em **Configurações** e permita a instalação só para esse app (ou para o navegador/arquivos que você usou).
-3. Abra **Dieta e treino** e responda o questionário (uns 3 minutos, mais as medidas com fita).
+**Um link para todos: https://roberto-lins.github.io/dieta-treino-app/** (ele mostra o passo a passo do seu celular)
+
+### iPhone
+
+1. Abra o link no **Safari**.
+2. Toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
+3. Abra pelo ícone e só então responda ao questionário.
+
+Os dados ficam no app instalado. Apagar o ícone apaga os dados: exporte um backup em Configurações > Conta. As atualizações chegam sozinhas, com um aviso para tocar.
+
+### Android
+
+1. Baixe o `.apk` mais recente em [Releases](https://github.com/Roberto-Lins/dieta-treino-app/releases/latest).
+2. Abra o arquivo. O Android vai avisar que é de fonte desconhecida: toque em **Configurações** e permita a instalação só para o app que você usou para abrir.
+3. Abra **Dieta e treino** e responda ao questionário (uns 3 minutos, mais as medidas com fita).
 
 Atualizar: instale o APK novo por cima. Os dados continuam, porque todas as versões saem assinadas com a mesma chave.
 
@@ -23,10 +35,11 @@ Este app dá sugestões educativas e não substitui consulta com nutricionista, 
 
 ## Estrutura
 
-- `web/` — as telas (HTML, CSS e JS), o motor 3D e os modelos.
-- `engine/` — o gerador de dieta e treino (`gerador.js`) e a tabela de alimentos (`alimentos.json`); `node engine/teste.js` roda 4 perfis de teste.
-- `android/` — o app Android (WebView com os arquivos de `web/` embutidos).
-- `montar-apk.sh` — gera o APK assinado. **A chave de assinatura nunca vai para o repositório.**
+- `web/`: o que é comum aos dois: telas, contas, gerador do plano, motor 3D e modelos.
+- `android/`: o app Android (WebView com `web/` embutido). `android/montar-apk.sh` gera o APK assinado. **A chave de assinatura nunca vai para o repositório.**
+- `ios/`: o que é só do iPhone (instalação, uso sem internet, ícones). `ios/publicar.sh` publica no GitHub Pages, pelo ramo `gh-pages`.
+- `engine/`: tabela de alimentos e exemplos de plano (`node engine/teste.js`).
+- `testes/`: contas, cardápios e telas.
 
 ## Licença
 

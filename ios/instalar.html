@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dieta e treino: instalar</title>
+<meta name="description" content="Plano de treino e cardápio em gramas, grátis e sem conta. Para iPhone e Android.">
+<meta property="og:title" content="Dieta e treino"><meta property="og:description" content="Plano de treino e cardápio em gramas, grátis e sem conta. Para iPhone e Android."><meta property="og:image" content="https://roberto-lins.github.io/dieta-treino-app/icones/512.png">
+<style>@font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}</style>
+<link rel="stylesheet" href="app.css">
+<style>
+body{padding-bottom:40px}
+main{max-width:480px;margin:0 auto;padding:28px 20px}
+.marca{display:flex;align-items:center;gap:14px}.marca img{width:60px;height:60px;border-radius:14px}
+h1{font-size:30px}h2{font-size:22px;margin:30px 0 4px}
+ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px}
+li svg{width:52px;height:52px;background:var(--soft2);border-radius:14px;padding:12px;color:var(--cons)}
+li b{display:block;font-size:17px;line-height:1.25}li span{color:var(--mute);font-size:14px;line-height:1.4;display:block;margin-top:3px}
+.btn{display:flex;justify-content:center;align-items:center;min-height:56px;width:100%;margin-top:16px;text-decoration:none}
+.seguir{display:block;margin:26px auto 0;min-height:44px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="marca"><img src="icones/192.png" alt=""><div><h1>Dieta e treino</h1></div></div>
+ <p class="muted" style="margin-top:14px">Monta seu treino e seu cardápio em gramas. Grátis, sem conta, e funciona sem internet.</p>
+
+ <section id="embutido" hidden><h2>Abra no Safari</h2><p>Este navegador, dentro de outro app, não deixa instalar. Copie o link e cole no <b>Safari</b>.</p><button class="btn" id="copiar" style="--c:var(--cons);color:#04121f">Copiar o link</button></section>
+
+ <section id="ios" hidden><h2>Instale no iPhone</h2>
+  <ol>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5v11h14V10h-2"/></svg><div><b>1. Toque em Compartilhar</b><span>Fica na barra do Safari. Se não aparecer, toque antes nos três pontos.</span></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg><div><b>2. Adicionar à Tela de Início</b><span>Role a lista para baixo até achar. Depois, toque em Adicionar.</span></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg><div><b>3. Abra pelo ícone</b><span>Só então responda às perguntas, para elas ficarem guardadas no app.</span></div></li>
+  </ol></section>
+
+ <section id="android" hidden><h2>Instale no Android</h2><p>Baixe o arquivo, abra e permita a instalação se o celular pedir.</p><a class="btn" href="__APK__" style="--c:var(--evol);color:#04160f">Baixar para Android</a></section>
+
+ <section id="pc" hidden><h2>Abra no celular</h2><p>No iPhone, abra este mesmo endereço no Safari. No Android, abra aqui e baixe o app, ou <a href="__APK__" style="color:var(--cons)">baixe o arquivo agora</a>.</p></section>
+
+ <button class="seguir" id="seguir">Usar no navegador, sem instalar</button>
+ <p class="small muted" id="nota" style="text-align:center;margin-top:4px">O que você responder aqui não passa para o app instalado.</p>
+</main>
+<script>
+(function(){const u=navigator.userAgent,$=s=>document.querySelector(s),ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+const dentro=ios&&(/Instagram|FBAN|FBAV|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|GSA\//.test(u)||!/Safari\//.test(u));
+$(dentro?'#embutido':ios?'#ios':/Android/.test(u)?'#android':'#pc').hidden=false;
+$('#copiar').onclick=async e=>{const l=new URL('./',location.href).href;try{await navigator.clipboard.writeText(l);e.target.textContent='Link copiado'}catch{e.target.textContent=l}};
+$('#seguir').onclick=()=>{try{localStorage.setItem('dt_navegador','1')}catch{}location.href='index.html'}})();
+</script>
+</body>
+</html>

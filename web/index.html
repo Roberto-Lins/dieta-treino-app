@@ -188,7 +188,7 @@ const tq=[];let tbusy=false;
 function fillThumbs(root){if(!window.G3D)return;for(const im of root.querySelectorAll('img[data-thumb]:not([src])'))tq.push(im);pump()}
 function pump(){if(tbusy||!tq.length)return;tbusy=true;setTimeout(()=>{const im=tq.shift();try{if(im.isConnected)im.src=G3D.thumb(im.dataset.thumb)}catch(e){}tbusy=false;pump()},16)}
 let v3dKey=null;
-function open3d(nome){if(!window.G3D)return;const k=G3D.keyFor(nome);v3dKey=k;$('#v3dT').textContent=nome;$('#v3d').hidden=false;document.body.style.overflow='hidden';G3D.mount($('#v3dStage'),k);for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view==='lado');$('#v3dX').focus()}
+function open3d(nome){if(!window.G3D)return;const k=G3D.keyFor(nome);v3dKey=k;$('#v3dT').textContent=nome;$('#v3d').hidden=false;document.body.style.overflow='hidden';try{G3D.mount($('#v3dStage'),k)}catch(e){const im=new Image();im.alt=nome;im.style.cssText='width:100%;height:100%;object-fit:contain';im.src=G3D.thumb(k);$('#v3dStage').replaceChildren(im)}for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view==='lado');$('#v3dX').focus()}
 function close3d(){if(!window.G3D)return;G3D.unmount();$('#v3d').hidden=true;document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v3d').hidden)close3d()});
 
